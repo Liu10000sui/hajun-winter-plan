@@ -1,0 +1,2589 @@
+<!DOCTYPE html>
+<html lang="ko">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>인하준의 3학년 겨울방학 생활계획표</title>
+  <meta name="theme-color" content="#1e3a8a" />
+  <meta name="apple-mobile-web-app-capable" content="yes" />
+  <meta name="apple-mobile-web-app-status-bar-style" content="default" />
+  <meta name="apple-mobile-web-app-title" content="하준 겨울방학" />
+  <link rel="manifest" href="./manifest.json" />
+  <link rel="apple-touch-icon" href="./icon-192.png" />
+  <script src="https://cdn.tailwindcss.com/3.4.17"></script>
+  <script src="https://cdn.jsdelivr.net/npm/chart.js@4.4.1/dist/chart.umd.min.js"></script>
+  <script src="https://cdn.jsdelivr.net/npm/canvas-confetti@1.9.3/dist/confetti.browser.min.js"></script>
+  <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2.49.4/dist/umd/supabase.min.js"></script>
+  <style>
+    @import url('https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&display=swap');
+    :root {
+      --font-sans: 'Inter', -apple-system, BlinkMacSystemFont, 'Apple SD Gothic Neo', 'Malgun Gothic', 'Noto Sans KR', sans-serif;
+    }
+    * {
+      box-sizing: border-box;
+    }
+    body {
+      font-family: var(--font-sans);
+      background: linear-gradient(180deg, #f0f6ff 0%, #f8fafc 320px, #f8fafc 100%);
+      color: #0f172a;
+      min-height: 100vh;
+    }
+    .tab-btn {
+      transition: all 0.18s ease;
+    }
+    .tab-btn[aria-selected="true"] {
+      background-color: #1e3a8a;
+      color: #ffffff;
+      box-shadow: 0 4px 12px rgba(30, 58, 138, 0.22);
+    }
+    .schedule-card {
+      transition: transform 0.12s ease, box-shadow 0.15s ease, opacity 0.15s ease;
+    }
+    .schedule-card:hover {
+      transform: translateY(-1px);
+      box-shadow: 0 6px 16px rgba(15, 23, 42, 0.06);
+    }
+    .checkbox-circle {
+      transition: all 0.15s ease;
+    }
+    .timetable-cell {
+      transition: filter 0.12s ease, transform 0.12s ease;
+    }
+    .timetable-cell:hover {
+      filter: brightness(0.96);
+    }
+    @media print {
+      body {
+        background: #ffffff !important;
+      }
+      .no-print {
+        display: none !important;
+      }
+      .print-shadow-none {
+        box-shadow: none !important;
+        border-color: #cbd5e1 !important;
+      }
+      .print-page {
+        padding: 0 !important;
+        max-width: 100% !important;
+      }
+    }
+    /* Custom scrollbar for timetable */
+    .table-scroll::-webkit-scrollbar {
+      height: 8px;
+    }
+    .table-scroll::-webkit-scrollbar-track {
+      background: #f1f5f9;
+      border-radius: 999px;
+    }
+    .table-scroll::-webkit-scrollbar-thumb {
+      background: #cbd5e1;
+      border-radius: 999px;
+    }
+  </style>
+</head>
+<body class="antialiased">
+  <div class="print-page max-w-6xl mx-auto px-4 sm:px-6 py-5 sm:py-8">
+    <!-- Header Banner -->
+    <header class="relative overflow-hidden rounded-3xl bg-gradient-to-br from-blue-900 via-indigo-800 to-sky-700 text-white p-6 sm:p-8 shadow-xl mb-6 print-shadow-none">
+      <!-- Decorative snowflakes -->
+      <svg class="pointer-events-none absolute -top-6 -right-6 w-44 h-44 text-white/10" viewBox="0 0 100 100" fill="none" stroke="currentColor" stroke-width="2">
+        <line x1="50" y1="8" x2="50" y2="92" />
+        <line x1="8" y1="50" x2="92" y2="50" />
+        <line x1="20" y1="20" x2="80" y2="80" />
+        <line x1="80" y1="20" x2="20" y2="80" />
+        <circle cx="50" cy="50" r="14" />
+        <circle cx="50" cy="50" r="28" stroke-dasharray="4 4" />
+      </svg>
+      <div class="relative flex flex-col sm:flex-row sm:items-center sm:justify-between gap-4">
+        <div>
+          <div class="inline-flex items-center gap-2 rounded-full bg-white/15 backdrop-blur-sm px-3 py-1 text-xs font-semibold tracking-wide text-sky-100 mb-3">
+            <svg class="w-3.5 h-3.5" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2"><path d="M12 2v20M2 12h20M4.93 4.93l14.14 14.14M19.07 4.93L4.93 19.07"/></svg>
+            <span>2026 겨울방학 · 평일(월~금)</span>
+          </div>
+          <h1 class="text-2xl sm:text-3xl font-extrabold tracking-tight">인하준의 3학년 겨울방학 생활계획표</h1>
+          <p class="mt-1.5 text-sm sm:text-base text-sky-100/90">
+            학원 시간표(원본 스프레드시트)에 기상·식사·구몬·자율학습·취침 일과를 더한 나만의 체크리스트
+          </p>
+        </div>
+        <div class="no-print flex flex-col items-start sm:items-end gap-2 shrink-0">
+          <div class="flex flex-wrap items-center gap-1.5">
+            <span id="syncStatusBadge" class="inline-flex items-center gap-1.5 rounded-full px-2.5 py-1 text-[11px] font-bold bg-white/15 text-sky-100 border border-white/20">
+              <span id="syncDot" class="w-1.5 h-1.5 rounded-full bg-amber-300"></span>
+              <span id="syncStatusText">Supabase 연결 중…</span>
+            </span>
+            <span id="modeBadge" class="inline-flex items-center gap-1.5 rounded-full px-3 py-1 text-xs font-extrabold bg-emerald-400/25 text-emerald-100 border border-emerald-200/40">
+              자녀 모드 · 체크 전용
+            </span>
+          </div>
+          <div class="flex flex-wrap items-center gap-2">
+            <button id="btnToggleMode" type="button" class="inline-flex items-center gap-1.5 rounded-xl bg-amber-400 hover:bg-amber-300 text-slate-900 text-xs sm:text-sm font-extrabold px-3.5 py-2 shadow-sm transition">
+              <svg class="w-4 h-4" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2"><rect x="3" y="11" width="18" height="11" rx="2"/><path d="M7 11V7a5 5 0 0 1 10 0v4"/></svg>
+              <span id="btnToggleModeLabel">부모 모드</span>
+            </button>
+            <button id="btnSeedDb" type="button" class="parent-only hidden inline-flex items-center gap-1.5 rounded-xl bg-sky-400/90 hover:bg-sky-300 text-slate-900 text-xs sm:text-sm font-extrabold px-3 py-2 shadow-sm transition">
+              시간표 DB 업로드
+            </button>
+            <button id="btnOpenPinChange" type="button" class="parent-only hidden inline-flex items-center gap-1.5 rounded-xl bg-white/15 hover:bg-white/25 text-white text-xs sm:text-sm font-semibold px-3 py-2 transition">
+              PIN 변경
+            </button>
+            <button id="btnEnablePush" type="button" class="inline-flex items-center gap-1 rounded-xl bg-white/15 hover:bg-white/25 text-white text-xs sm:text-sm font-semibold px-3 py-2 transition">
+              <span id="btnEnablePushLabel">🔔 알림</span>
+            </button>
+            <button id="btnPrint" type="button" class="inline-flex items-center gap-1.5 rounded-xl bg-white/15 hover:bg-white/25 text-white text-xs sm:text-sm font-semibold px-3 py-2 transition">
+              <svg class="w-4 h-4" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><polyline points="6 9 6 2 18 2 18 9"/><path d="M6 18H4a2 2 0 0 1-2-2v-5a2 2 0 0 1 2-2h16a2 2 0 0 1 2 2v5a2 2 0 0 1-2 2h-2"/><rect x="6" y="14" width="12" height="8"/></svg>
+              인쇄
+            </button>
+            <button id="btnOpenResetModal" type="button" class="parent-only hidden inline-flex items-center gap-1.5 rounded-xl bg-white text-blue-900 hover:bg-sky-50 text-xs sm:text-sm font-semibold px-3 py-2 shadow-sm transition">
+              초기화
+            </button>
+          </div>
+        </div>
+      </div>
+    </header>
+
+    <!-- KPI Summary Row -->
+    <section class="grid grid-cols-2 lg:grid-cols-4 gap-3 sm:gap-4 mb-6">
+      <div class="bg-white rounded-2xl p-4 border border-slate-200/80 shadow-sm print-shadow-none">
+        <div class="flex items-center justify-between mb-1.5">
+          <span class="text-xs font-semibold text-slate-500">오늘 달성률</span>
+          <span id="kpiDayBadge" class="text-[11px] font-bold px-2 py-0.5 rounded-full bg-blue-50 text-blue-700">월요일</span>
+        </div>
+        <div class="flex items-baseline gap-2">
+          <span id="kpiRate" class="text-2xl sm:text-3xl font-extrabold text-slate-900">0%</span>
+        </div>
+        <div class="mt-2.5 h-2 w-full rounded-full bg-slate-100 overflow-hidden">
+          <div id="kpiRateBar" class="h-full rounded-full bg-gradient-to-r from-blue-600 to-cyan-500 transition-all duration-300" style="width: 0%"></div>
+        </div>
+      </div>
+
+      <div class="bg-white rounded-2xl p-4 border border-slate-200/80 shadow-sm print-shadow-none">
+        <span class="text-xs font-semibold text-slate-500">완료한 일과</span>
+        <div class="mt-1.5 flex items-baseline gap-1.5">
+          <span id="kpiDoneCount" class="text-2xl sm:text-3xl font-extrabold text-emerald-600">0</span>
+          <span id="kpiTotalCount" class="text-sm font-semibold text-slate-400">/ 0개</span>
+        </div>
+        <p id="kpiCheerText" class="mt-2 text-xs text-slate-500">하나씩 체크하며 별을 모아봐요!</p>
+      </div>
+
+      <div class="bg-white rounded-2xl p-4 border border-slate-200/80 shadow-sm print-shadow-none">
+        <span class="text-xs font-semibold text-slate-500">모은 별 스티커</span>
+        <div class="mt-1.5 flex items-baseline gap-1.5">
+          <span class="text-2xl sm:text-3xl font-extrabold text-amber-500">★</span>
+          <span id="kpiStars" class="text-2xl sm:text-3xl font-extrabold text-slate-900">0</span>
+          <span class="text-xs font-semibold text-slate-400">주간 누적</span>
+        </div>
+        <p id="kpiPerfectDays" class="mt-2 text-xs text-slate-500">100% 완료한 날: 0일</p>
+      </div>
+
+      <div class="bg-white rounded-2xl p-4 border border-slate-200/80 shadow-sm print-shadow-none">
+        <span class="text-xs font-semibold text-slate-500">주간 학원·수업</span>
+        <div class="mt-1.5 flex items-baseline gap-1.5">
+          <span id="kpiAcademyHours" class="text-2xl sm:text-3xl font-extrabold text-indigo-700">34</span>
+          <span class="text-sm font-semibold text-slate-500">시간</span>
+        </div>
+        <p id="kpiStudyHours" class="mt-2 text-xs text-slate-500">구몬·자율학습 포함</p>
+      </div>
+    </section>
+
+    <!-- Main Navigation Tabs -->
+    <nav class="no-print flex items-center gap-1.5 bg-white p-1.5 rounded-2xl border border-slate-200/80 shadow-sm mb-6 overflow-x-auto">
+      <button type="button" data-tab="checklist" aria-selected="true" class="tab-btn flex-1 min-w-[115px] rounded-xl px-3.5 py-2.5 text-sm font-bold text-slate-600 hover:bg-slate-100 whitespace-nowrap">
+        오늘의 체크리스트
+      </button>
+      <button type="button" data-tab="weekly" aria-selected="false" class="tab-btn flex-1 min-w-[100px] rounded-xl px-3.5 py-2.5 text-sm font-bold text-slate-600 hover:bg-slate-100 whitespace-nowrap">
+        주간 시간표
+      </button>
+      <button type="button" data-tab="circle" aria-selected="false" class="tab-btn flex-1 min-w-[115px] rounded-xl px-3.5 py-2.5 text-sm font-bold text-slate-600 hover:bg-slate-100 whitespace-nowrap">
+        원형 생활계획표
+      </button>
+      <button type="button" data-tab="stats" aria-selected="false" class="tab-btn flex-1 min-w-[90px] rounded-xl px-3.5 py-2.5 text-sm font-bold text-slate-600 hover:bg-slate-100 whitespace-nowrap">
+        주간 통계
+      </button>
+
+    </nav>
+
+    <!-- TAB 1: Today's Checklist -->
+    <main id="panel-checklist" class="tab-panel">
+      <!-- Day Selector & Category Filter -->
+      <div class="bg-white rounded-3xl p-4 sm:p-5 border border-slate-200/80 shadow-sm mb-5 print-shadow-none">
+        <div class="flex flex-col md:flex-row md:items-center md:justify-between gap-4">
+          <div id="daySelector" class="flex items-center gap-2 overflow-x-auto pb-1 md:pb-0">
+            <!-- JS injects Mon-Fri pills -->
+          </div>
+          <div class="parent-only hidden no-print flex items-center gap-2 flex-wrap">
+            <button id="btnCompleteDay" type="button" class="text-xs font-bold px-3 py-2 rounded-xl bg-emerald-50 text-emerald-700 hover:bg-emerald-100 transition">
+              오늘 모두 완료
+            </button>
+            <button id="btnClearDay" type="button" class="text-xs font-bold px-3 py-2 rounded-xl bg-slate-100 text-slate-600 hover:bg-slate-200 transition">
+              오늘 체크 해제
+            </button>
+          </div>
+        </div>
+
+        <div id="categoryFilterBar" class="no-print flex items-center gap-1.5 flex-wrap mt-4 pt-4 border-t border-slate-100">
+          <!-- JS injects category filter buttons -->
+        </div>
+      </div>
+
+      <!-- Daily Homework Section (Date-based) -->
+      <section class="bg-white rounded-3xl p-4 sm:p-6 border-2 border-amber-200/80 shadow-sm mb-5 print-shadow-none">
+        <div class="flex flex-col sm:flex-row sm:items-center sm:justify-between gap-3 mb-4">
+          <div>
+            <div class="flex items-center gap-2">
+              <h2 class="text-base sm:text-lg font-extrabold text-slate-900">오늘의 숙제 미션</h2>
+              <span id="hwCountBadge" class="text-[11px] font-bold px-2 py-0.5 rounded-full bg-amber-100 text-amber-800">0 / 0</span>
+            </div>
+            <p id="hwSubDesc" class="text-xs text-slate-500 mt-0.5">부모님이 등록한 날짜별 숙제를 완료하면 별 스티커를 얻어요!</p>
+          </div>
+          <div class="flex items-center gap-1.5">
+            <button id="btnHwPrevDay" type="button" class="no-print rounded-xl border border-slate-200 bg-slate-50 hover:bg-slate-100 px-2.5 py-2 text-xs font-bold text-slate-700" title="이전 날짜">◀</button>
+            <input id="hwDateInput" type="date" class="rounded-xl border border-slate-300 px-3 py-1.5 text-xs sm:text-sm font-bold text-slate-800 focus:outline-none focus:ring-2 focus:ring-amber-400" />
+            <button id="btnHwNextDay" type="button" class="no-print rounded-xl border border-slate-200 bg-slate-50 hover:bg-slate-100 px-2.5 py-2 text-xs font-bold text-slate-700" title="다음 날짜">▶</button>
+          </div>
+        </div>
+
+        <form id="hwAddForm" class="parent-only hidden no-print grid grid-cols-1 sm:grid-cols-12 gap-2 mb-4 p-3 rounded-2xl bg-amber-50/70 border border-amber-200/70">
+          <select id="hwSubjectInput" class="sm:col-span-2 rounded-xl border border-slate-300 bg-white px-2.5 py-2 text-xs sm:text-sm font-semibold focus:outline-none focus:ring-2 focus:ring-amber-400">
+            <option value="구몬">구몬</option>
+            <option value="수학">수학</option>
+            <option value="영어">영어</option>
+            <option value="독서">독서</option>
+            <option value="피아노">피아노</option>
+            <option value="태권도">태권도</option>
+            <option value="기타">기타</option>
+          </select>
+          <input id="hwTitleInput" type="text" required maxlength="60" placeholder="숙제 내용 (예: 시매쓰 워크북 12~14쪽)"
+            class="sm:col-span-5 rounded-xl border border-slate-300 bg-white px-3 py-2 text-xs sm:text-sm focus:outline-none focus:ring-2 focus:ring-amber-400" />
+          <input id="hwNoteInput" type="text" maxlength="80" placeholder="메모 (선택: 오답노트 포함)"
+            class="sm:col-span-3 rounded-xl border border-slate-300 bg-white px-3 py-2 text-xs sm:text-sm focus:outline-none focus:ring-2 focus:ring-amber-400" />
+          <button type="submit" class="sm:col-span-2 rounded-xl bg-amber-500 hover:bg-amber-600 text-white text-xs sm:text-sm font-extrabold px-3 py-2 transition">
+            + 숙제 등록
+          </button>
+        </form>
+
+        <div id="hwListContainer" class="space-y-2">
+          <!-- JS renders date-specific homework cards -->
+        </div>
+      </section>
+
+      <!-- Day Special Callout -->
+      <div id="dayHighlightBanner" class="mb-5 rounded-2xl px-4 py-3 text-sm font-medium flex items-start gap-2.5 border">
+        <!-- JS populates tip per day -->
+      </div>
+
+      <!-- Timeline List -->
+      <div id="checklistContainer" class="space-y-2.5 mb-7">
+        <!-- JS injects schedule cards -->
+      </div>
+
+      <!-- Custom Extra Tasks Section -->
+      <section class="bg-white rounded-3xl p-5 sm:p-6 border border-slate-200/80 shadow-sm print-shadow-none">
+        <div class="flex items-center justify-between gap-2 mb-4">
+          <div>
+            <h2 class="text-base sm:text-lg font-extrabold text-slate-900">추가 할 일 메모 (<span id="customTaskDayLabel">월요일</span>)</h2>
+            <p class="text-xs text-slate-500 mt-0.5">준비물 챙기기, 숙제, 엄마·아빠와 약속 같은 추가 미션을 적어보세요.</p>
+          </div>
+        </div>
+
+        <form id="customTaskForm" class="parent-only hidden no-print flex flex-col sm:flex-row gap-2 mb-4">
+          <input id="customTaskInput" type="text" maxlength="60" placeholder="예: 수영 가방 챙기기, 구몬 2장 풀기, 그림일기 쓰기"
+            class="flex-1 rounded-xl border border-slate-300 px-3.5 py-2.5 text-sm focus:outline-none focus:ring-2 focus:ring-blue-500 focus:border-blue-500" />
+          <button type="submit" class="rounded-xl bg-blue-800 hover:bg-blue-900 text-white text-sm font-bold px-5 py-2.5 transition shrink-0">
+            + 추가
+          </button>
+        </form>
+
+        <div id="customTaskList" class="space-y-2">
+          <!-- JS renders custom tasks -->
+        </div>
+      </section>
+    </main>
+
+    <!-- TAB 2: Weekly Timetable Grid -->
+    <section id="panel-weekly" class="tab-panel hidden">
+      <div class="bg-white rounded-3xl p-4 sm:p-6 border border-slate-200/80 shadow-sm print-shadow-none">
+        <div class="flex flex-col sm:flex-row sm:items-center sm:justify-between gap-3 mb-4">
+          <div>
+            <h2 class="text-lg font-extrabold text-slate-900">주간 시간표 (월~금)</h2>
+            <p class="text-xs text-slate-500 mt-0.5">각 칸을 클릭하면 완료 체크가 바뀌고, 연필 아이콘으로 메모나 시간을 수정할 수 있어요.</p>
+          </div>
+          <div id="weeklyLegend" class="flex flex-wrap items-center gap-2 text-xs">
+            <!-- JS injects legend -->
+          </div>
+        </div>
+
+        <div class="table-scroll overflow-x-auto rounded-2xl border border-slate-200">
+          <table class="w-full min-w-[700px] border-collapse text-xs">
+            <thead>
+              <tr class="bg-slate-800 text-white">
+                <th class="w-24 py-3 px-2 text-center font-bold border-r border-slate-700 sticky left-0 bg-slate-800 z-10">시간</th>
+                <th class="w-[17%] py-3 px-2 text-center font-bold border-r border-slate-700">월요일</th>
+                <th class="w-[17%] py-3 px-2 text-center font-bold border-r border-slate-700">화요일</th>
+                <th class="w-[17%] py-3 px-2 text-center font-bold border-r border-slate-700">수요일</th>
+                <th class="w-[17%] py-3 px-2 text-center font-bold border-r border-slate-700">목요일</th>
+                <th class="w-[17%] py-3 px-2 text-center font-bold">금요일</th>
+              </tr>
+            </thead>
+            <tbody id="weeklyTableBody">
+              <!-- JS builds 30-min grid with rowspans -->
+            </tbody>
+          </table>
+        </div>
+      </div>
+    </section>
+
+    <!-- TAB 3: Circular Daily Schedule -->
+    <section id="panel-circle" class="tab-panel hidden">
+      <div class="bg-white rounded-3xl p-5 sm:p-7 border border-slate-200/80 shadow-sm print-shadow-none">
+        <div class="flex flex-col sm:flex-row sm:items-center sm:justify-between gap-3 mb-6">
+          <div>
+            <h2 class="text-lg font-extrabold text-slate-900">24시간 원형 생활계획표</h2>
+            <p class="text-xs text-slate-500 mt-0.5">요일을 골라 하루의 균형을 한눈에 확인해 보세요. (조각을 누르면 상세 내용이 보입니다)</p>
+          </div>
+          <div id="circleDaySelector" class="no-print flex items-center gap-1.5 flex-wrap">
+            <!-- JS injects Mon-Fri toggle buttons -->
+          </div>
+        </div>
+
+        <div class="grid grid-cols-1 lg:grid-cols-12 gap-6 items-center">
+          <div class="lg:col-span-7 flex flex-col items-center">
+            <div class="w-full max-w-[440px]">
+              <svg id="circleChartSvg" viewBox="0 0 420 420" class="w-full h-auto drop-shadow-sm select-none"></svg>
+            </div>
+            <div id="circleSelectedInfo" class="mt-3 w-full max-w-[420px] rounded-2xl bg-slate-50 border border-slate-200 px-4 py-3 text-center text-sm text-slate-700">
+              원형 계획표의 색깔 조각을 누르면 시간과 메모를 보여줘요!
+            </div>
+          </div>
+          <div class="lg:col-span-5">
+            <h3 class="text-sm font-extrabold text-slate-800 mb-3">
+              <span id="circleSideTitle">월요일</span> 하루 일과 목록
+            </h3>
+            <div id="circleLegendList" class="space-y-1.5 max-h-[420px] overflow-y-auto pr-1">
+              <!-- JS injects ordered legend -->
+            </div>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <!-- TAB 4: Weekly Statistics -->
+    <section id="panel-stats" class="tab-panel hidden">
+      <div class="grid grid-cols-1 lg:grid-cols-2 gap-5 mb-5">
+        <div class="bg-white rounded-3xl p-5 sm:p-6 border border-slate-200/80 shadow-sm print-shadow-none">
+          <h2 class="text-base font-extrabold text-slate-900 mb-1">카테고리별 주간 시간 비중</h2>
+          <p class="text-xs text-slate-500 mb-4">월~금 08:00 ~ 21:30 (총 67.5시간) 기준</p>
+          <div class="relative h-72">
+            <canvas id="chartCategory"></canvas>
+          </div>
+        </div>
+
+        <div class="bg-white rounded-3xl p-5 sm:p-6 border border-slate-200/80 shadow-sm print-shadow-none">
+          <h2 class="text-base font-extrabold text-slate-900 mb-1">요일별 체크리스트 달성률</h2>
+          <p class="text-xs text-slate-500 mb-4">완료 체크한 항목을 기준으로 실시간 반영됩니다.</p>
+          <div class="relative h-72">
+            <canvas id="chartCompletion"></canvas>
+          </div>
+        </div>
+      </div>
+
+      <div class="bg-white rounded-3xl p-5 sm:p-6 border border-slate-200/80 shadow-sm print-shadow-none">
+        <h2 class="text-base font-extrabold text-slate-900 mb-1">학원 · 공부 과목별 주간 요약</h2>
+        <p class="text-xs text-slate-500 mb-4">원본 스프레드시트의 학원 시간과 추가된 구몬·자율학습 합계입니다.</p>
+        <div class="overflow-x-auto">
+          <table class="w-full text-sm border-collapse">
+            <thead>
+              <tr class="border-b-2 border-slate-200 text-left text-xs font-bold text-slate-500 uppercase">
+                <th class="py-2.5 px-3">활동명</th>
+                <th class="py-2.5 px-3">구분</th>
+                <th class="py-2.5 px-3">요일</th>
+                <th class="py-2.5 px-3 text-right">주간 횟수</th>
+                <th class="py-2.5 px-3 text-right">주간 시간</th>
+              </tr>
+            </thead>
+            <tbody id="statsSubjectBody" class="divide-y divide-slate-100">
+              <!-- JS injects summary rows -->
+            </tbody>
+            <tfoot id="statsSubjectFoot" class="border-t-2 border-slate-200 bg-slate-50 font-bold">
+              <!-- JS injects total row -->
+            </tfoot>
+          </table>
+        </div>
+      </div>
+    </section>
+
+    <footer class="mt-8 text-center text-xs text-slate-400 no-print">
+      체크 기록과 수정 내용은 이 브라우저에 자동 저장됩니다 · 원본: 구글 스프레드시트 ‘인하준의 3학년 겨울방학’ (2026-12-24 수정)
+    </footer>
+  </div>
+
+  <!-- Edit Schedule Item Modal -->
+  <div id="editModal" class="fixed inset-0 z-50 hidden items-center justify-center bg-slate-900/50 backdrop-blur-xs p-4">
+    <div class="bg-white rounded-3xl shadow-2xl w-full max-w-md p-6 border border-slate-200">
+      <div class="flex items-center justify-between mb-4">
+        <h3 class="text-lg font-extrabold text-slate-900">일정 수정</h3>
+        <button id="btnCloseEditModal" type="button" class="rounded-lg p-1.5 text-slate-400 hover:bg-slate-100 hover:text-slate-700">
+          <svg class="w-5 h-5" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><line x1="18" y1="6" x2="6" y2="18"/><line x1="6" y1="6" x2="18" y2="18"/></svg>
+        </button>
+      </div>
+      <form id="editForm" class="space-y-4">
+        <input id="editId" type="hidden" />
+        <input id="editDay" type="hidden" />
+        <div>
+          <label for="editTitle" class="block text-xs font-bold text-slate-600 mb-1">일정 이름</label>
+          <input id="editTitle" type="text" required maxlength="40"
+            class="w-full rounded-xl border border-slate-300 px-3.5 py-2 text-sm focus:outline-none focus:ring-2 focus:ring-blue-500" />
+        </div>
+        <div class="grid grid-cols-2 gap-3">
+          <div>
+            <label for="editStart" class="block text-xs font-bold text-slate-600 mb-1">시작 시간</label>
+            <input id="editStart" type="time" required
+              class="w-full rounded-xl border border-slate-300 px-3 py-2 text-sm focus:outline-none focus:ring-2 focus:ring-blue-500" />
+          </div>
+          <div>
+            <label for="editEnd" class="block text-xs font-bold text-slate-600 mb-1">종료 시간</label>
+            <input id="editEnd" type="time" required
+              class="w-full rounded-xl border border-slate-300 px-3 py-2 text-sm focus:outline-none focus:ring-2 focus:ring-blue-500" />
+          </div>
+        </div>
+        <div>
+          <label for="editCategory" class="block text-xs font-bold text-slate-600 mb-1">구분</label>
+          <select id="editCategory" class="w-full rounded-xl border border-slate-300 px-3 py-2 text-sm focus:outline-none focus:ring-2 focus:ring-blue-500">
+            <option value="academy">학원·수업</option>
+            <option value="study">공부·구몬</option>
+            <option value="meal">식사·휴식</option>
+            <option value="free">자유·독서</option>
+            <option value="routine">기상·취침</option>
+          </select>
+        </div>
+        <div>
+          <label for="editNote" class="block text-xs font-bold text-slate-600 mb-1">메모 / 준비물</label>
+          <textarea id="editNote" rows="2" maxlength="100" placeholder="예: 수영복·수경 챙기기, 간식 먹기"
+            class="w-full rounded-xl border border-slate-300 px-3.5 py-2 text-sm focus:outline-none focus:ring-2 focus:ring-blue-500"></textarea>
+        </div>
+        <div class="flex items-center justify-end gap-2 pt-2">
+          <button id="btnCancelEdit" type="button" class="rounded-xl bg-slate-100 hover:bg-slate-200 text-slate-700 text-sm font-bold px-4 py-2.5 transition">취소</button>
+          <button type="submit" class="rounded-xl bg-blue-800 hover:bg-blue-900 text-white text-sm font-bold px-5 py-2.5 transition">저장하기</button>
+        </div>
+      </form>
+    </div>
+  </div>
+
+  <!-- Confirm Reset Modal -->
+  <div id="resetModal" class="fixed inset-0 z-50 hidden items-center justify-center bg-slate-900/50 backdrop-blur-xs p-4">
+    <div class="bg-white rounded-3xl shadow-2xl w-full max-w-sm p-6 border border-slate-200">
+      <h3 class="text-lg font-extrabold text-slate-900 mb-2">초기화 방법 선택</h3>
+      <p class="text-sm text-slate-600 mb-5">원하는 초기화 범위를 선택해 주세요. (브라우저 확인 창 없이 바로 처리됩니다)</p>
+      <div class="space-y-2.5">
+        <button id="btnResetChecksOnly" type="button" class="w-full rounded-xl bg-amber-50 hover:bg-amber-100 text-amber-800 border border-amber-200 text-sm font-bold px-4 py-2.5 transition">
+          체크 기록만 초기화 (수정 내용 유지)
+        </button>
+        <button id="btnResetAllDefaults" type="button" class="w-full rounded-xl bg-rose-50 hover:bg-rose-100 text-rose-700 border border-rose-200 text-sm font-bold px-4 py-2.5 transition">
+          모든 일정·체크를 기본값으로 되돌리기
+        </button>
+        <button id="btnCancelReset" type="button" class="w-full rounded-xl bg-slate-100 hover:bg-slate-200 text-slate-700 text-sm font-bold px-4 py-2.5 transition">
+          닫기
+        </button>
+      </div>
+    </div>
+  </div>
+
+  <!-- Parent Auth / PIN Unlock Modal -->
+  <div id="pinModal" class="fixed inset-0 z-50 hidden items-center justify-center bg-slate-900/50 backdrop-blur-xs p-4">
+    <div class="bg-white rounded-3xl shadow-2xl w-full max-w-sm p-6 border border-slate-200">
+      <div class="flex items-center justify-between mb-3">
+        <h3 class="text-lg font-extrabold text-slate-900">부모 모드 로그인</h3>
+        <button id="btnClosePinModal" type="button" class="rounded-lg p-1.5 text-slate-400 hover:bg-slate-100">
+          <svg class="w-5 h-5" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><line x1="18" y1="6" x2="6" y2="18"/><line x1="6" y1="6" x2="18" y2="18"/></svg>
+        </button>
+      </div>
+      <div class="flex gap-1 bg-slate-100 p-1 rounded-xl mb-4">
+        <button id="authTabSupabase" type="button" class="flex-1 text-xs font-bold py-1.5 rounded-lg bg-white text-slate-900 shadow-xs transition">Supabase 로그인</button>
+        <button id="authTabPin" type="button" class="flex-1 text-xs font-bold py-1.5 rounded-lg text-slate-500 hover:text-slate-800 transition">간편 PIN (로컬)</button>
+      </div>
+      <form id="supabaseLoginForm" class="space-y-3">
+        <p class="text-xs text-slate-500">Supabase <strong>Authentication → Users</strong>에 등록한 부모 이메일·비밀번호로 로그인하면 DB에 실시간 저장됩니다.</p>
+        <input id="parentEmailInput" type="email" required placeholder="부모 이메일" autocomplete="email"
+          class="w-full rounded-xl border border-slate-300 px-3.5 py-2.5 text-sm focus:outline-none focus:ring-2 focus:ring-amber-400" />
+        <input id="parentPasswordInput" type="password" required placeholder="비밀번호" autocomplete="current-password"
+          class="w-full rounded-xl border border-slate-300 px-3.5 py-2.5 text-sm focus:outline-none focus:ring-2 focus:ring-amber-400" />
+        <p id="sbLoginError" class="hidden text-xs font-bold text-rose-600"></p>
+        <div class="flex gap-2">
+          <button id="btnCancelSbLogin" type="button" class="flex-1 rounded-xl bg-slate-100 hover:bg-slate-200 text-slate-700 text-sm font-bold py-2.5 transition">취소</button>
+          <button id="btnSubmitSbLogin" type="submit" class="flex-1 rounded-xl bg-blue-800 hover:bg-blue-900 text-white text-sm font-extrabold py-2.5 transition">로그인</button>
+        </div>
+      </form>
+      <form id="pinForm" class="hidden space-y-3">
+        <p class="text-xs text-slate-500">오프라인·체험용 4자리 PIN입니다. (초기 PIN: <strong class="text-slate-700">1234</strong> · DB 권한 쓰기는 Supabase 로그인 필요)</p>
+        <input id="pinInput" type="password" inputmode="numeric" maxlength="4" placeholder="••••" autocomplete="off"
+          class="w-full text-center tracking-[0.5em] text-xl font-extrabold rounded-xl border border-slate-300 px-3 py-2.5 focus:outline-none focus:ring-2 focus:ring-amber-400" />
+        <p id="pinError" class="hidden text-xs font-bold text-rose-600 text-center">PIN 번호가 맞지 않아요.</p>
+        <div class="flex gap-2">
+          <button id="btnCancelPin" type="button" class="flex-1 rounded-xl bg-slate-100 hover:bg-slate-200 text-slate-700 text-sm font-bold py-2.5 transition">취소</button>
+          <button type="submit" class="flex-1 rounded-xl bg-amber-500 hover:bg-amber-600 text-white text-sm font-extrabold py-2.5 transition">확인</button>
+        </div>
+      </form>
+    </div>
+  </div>
+
+  <!-- Change PIN Modal -->
+  <div id="changePinModal" class="fixed inset-0 z-50 hidden items-center justify-center bg-slate-900/50 backdrop-blur-xs p-4">
+    <div class="bg-white rounded-3xl shadow-2xl w-full max-w-xs p-6 border border-slate-200">
+      <h3 class="text-lg font-extrabold text-slate-900 mb-2">부모 PIN 변경</h3>
+      <p class="text-xs text-slate-500 mb-4">새로 사용할 숫자 4자리를 입력하세요.</p>
+      <form id="changePinForm" class="space-y-3">
+        <input id="newPinInput" type="password" inputmode="numeric" maxlength="4" placeholder="새 4자리 숫자" autocomplete="off"
+          class="w-full text-center tracking-[0.4em] text-lg font-extrabold rounded-xl border border-slate-300 px-3 py-2.5 focus:outline-none focus:ring-2 focus:ring-blue-500" />
+        <p id="changePinError" class="hidden text-xs font-bold text-rose-600 text-center">숫자 4자리를 정확히 입력하세요.</p>
+        <div class="flex gap-2">
+          <button id="btnCancelChangePin" type="button" class="flex-1 rounded-xl bg-slate-100 hover:bg-slate-200 text-slate-700 text-sm font-bold py-2.5 transition">취소</button>
+          <button type="submit" class="flex-1 rounded-xl bg-blue-800 hover:bg-blue-900 text-white text-sm font-bold py-2.5 transition">변경</button>
+        </div>
+      </form>
+    </div>
+  </div>
+
+  <!-- Homework Edit Modal -->
+  <div id="hwEditModal" class="fixed inset-0 z-50 hidden items-center justify-center bg-slate-900/50 backdrop-blur-xs p-4">
+    <div class="bg-white rounded-3xl shadow-2xl w-full max-w-md p-6 border border-slate-200">
+      <div class="flex items-center justify-between mb-4">
+        <h3 class="text-lg font-extrabold text-slate-900">숙제 수정</h3>
+        <button id="btnCloseHwEditModal" type="button" class="rounded-lg p-1.5 text-slate-400 hover:bg-slate-100">
+          <svg class="w-5 h-5" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><line x1="18" y1="6" x2="6" y2="18"/><line x1="6" y1="6" x2="18" y2="18"/></svg>
+        </button>
+      </div>
+      <form id="hwEditForm" class="space-y-4">
+        <input id="hwEditId" type="hidden" />
+        <div class="grid grid-cols-2 gap-3">
+          <div>
+            <label for="hwEditDate" class="block text-xs font-bold text-slate-600 mb-1">날짜</label>
+            <input id="hwEditDate" type="date" required class="w-full rounded-xl border border-slate-300 px-3 py-2 text-sm focus:outline-none focus:ring-2 focus:ring-amber-400" />
+          </div>
+          <div>
+            <label for="hwEditSubject" class="block text-xs font-bold text-slate-600 mb-1">과목</label>
+            <select id="hwEditSubject" class="w-full rounded-xl border border-slate-300 px-3 py-2 text-sm focus:outline-none focus:ring-2 focus:ring-amber-400">
+              <option value="구몬">구몬</option>
+              <option value="수학">수학</option>
+              <option value="영어">영어</option>
+              <option value="독서">독서</option>
+              <option value="피아노">피아노</option>
+              <option value="태권도">태권도</option>
+              <option value="기타">기타</option>
+            </select>
+          </div>
+        </div>
+        <div>
+          <label for="hwEditTitle" class="block text-xs font-bold text-slate-600 mb-1">숙제 내용</label>
+          <input id="hwEditTitle" type="text" required maxlength="60" class="w-full rounded-xl border border-slate-300 px-3.5 py-2 text-sm focus:outline-none focus:ring-2 focus:ring-amber-400" />
+        </div>
+        <div>
+          <label for="hwEditNote" class="block text-xs font-bold text-slate-600 mb-1">메모</label>
+          <input id="hwEditNote" type="text" maxlength="80" class="w-full rounded-xl border border-slate-300 px-3.5 py-2 text-sm focus:outline-none focus:ring-2 focus:ring-amber-400" />
+        </div>
+        <div class="flex justify-end gap-2 pt-1">
+          <button id="btnCancelHwEdit" type="button" class="rounded-xl bg-slate-100 hover:bg-slate-200 text-slate-700 text-sm font-bold px-4 py-2.5 transition">취소</button>
+          <button type="submit" class="rounded-xl bg-amber-500 hover:bg-amber-600 text-white text-sm font-extrabold px-5 py-2.5 transition">저장하기</button>
+        </div>
+      </form>
+    </div>
+  </div>
+
+  <!-- Floating Family Chat Widget (Bottom-Right) -->
+  <div id="floatingChatRoot" class="no-print fixed bottom-4 right-4 sm:bottom-6 sm:right-6 z-40 flex flex-col items-end gap-3">
+    <div id="floatingChatPanel" class="hidden w-[calc(100vw-2rem)] sm:w-[385px] h-[520px] max-h-[76vh] bg-white rounded-3xl border border-slate-200/90 shadow-2xl overflow-hidden flex flex-col">
+      <div class="flex items-center justify-between gap-2 px-4 py-3.5 bg-gradient-to-r from-sky-50 via-white to-rose-50 border-b border-slate-200">
+        <div class="min-w-0">
+          <h2 class="text-sm sm:text-base font-extrabold text-slate-900 truncate">💬 우리 가족 응원 채팅</h2>
+          <p id="chatRoleDesc" class="text-[11px] text-slate-500 mt-0.5 truncate">현재 <strong>👦 하준</strong>으로 메시지를 보내고 있어요.</p>
+        </div>
+        <div class="flex items-center gap-1.5 shrink-0">
+          <div id="chatLocalParentToggle" class="hidden flex items-center bg-white border border-slate-200 rounded-full p-0.5 text-[10px] font-bold">
+            <button type="button" data-local-role="mom" class="px-2 py-0.5 rounded-full transition">👩 엄마</button>
+            <button type="button" data-local-role="dad" class="px-2 py-0.5 rounded-full transition">👨 아빠</button>
+          </div>
+          <span id="chatSyncBadge" class="text-[10px] font-bold px-2 py-0.5 rounded-full bg-white border border-slate-200 text-slate-600 shrink-0">로컬</span>
+          <button id="btnCloseFloatingChat" type="button" title="닫기" class="rounded-lg p-1 text-slate-400 hover:bg-slate-100 hover:text-slate-700 transition">
+            <svg class="w-4 h-4" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5"><line x1="18" y1="6" x2="6" y2="18"/><line x1="6" y1="6" x2="18" y2="18"/></svg>
+          </button>
+        </div>
+      </div>
+
+      <div id="chatMessages" class="flex-1 overflow-y-auto px-3.5 py-3 space-y-3 bg-slate-50/70">
+        <!-- JS renders bubbles -->
+      </div>
+
+      <div class="px-3.5 pt-2 pb-1 bg-white border-t border-slate-100">
+        <div id="chatQuickChips" class="flex items-center gap-1.5 overflow-x-auto pb-2">
+          <!-- JS renders quick-reply chips -->
+        </div>
+        <form id="chatForm" class="flex items-center gap-2 pb-2.5">
+          <input id="chatInput" type="text" maxlength="200" placeholder="메시지를 입력해 주세요…"
+            class="flex-1 min-w-0 rounded-2xl border border-slate-300 px-3.5 py-2 text-sm focus:outline-none focus:ring-2 focus:ring-blue-500" />
+          <button type="submit" class="rounded-2xl bg-blue-800 hover:bg-blue-900 text-white text-xs sm:text-sm font-extrabold px-4 py-2 transition shrink-0">
+            전송
+          </button>
+        </form>
+      </div>
+    </div>
+
+    <button id="btnToggleFloatingChat" type="button"
+      class="relative inline-flex items-center gap-2 rounded-full bg-gradient-to-r from-blue-800 to-indigo-700 hover:from-blue-900 hover:to-indigo-800 text-white font-extrabold text-sm px-5 py-3.5 shadow-xl transition hover:scale-[1.03] active:scale-[0.98]">
+      <svg class="w-5 h-5" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2"><path d="M21 15a2 2 0 0 1-2 2H7l-4 4V5a2 2 0 0 1 2-2h14a2 2 0 0 1 2 2z"/></svg>
+      <span>응원 채팅</span>
+      <span id="chatMsgCountPill" class="hidden -mr-1 ml-0.5 min-w-[20px] h-5 px-1.5 rounded-full bg-amber-400 text-slate-900 text-[11px] font-extrabold inline-flex items-center justify-center">0</span>
+    </button>
+  </div>
+
+  <!-- Toast Notification -->
+  <div id="toast" class="fixed bottom-5 left-1/2 -translate-x-1/2 z-50 pointer-events-none opacity-0 transition-all duration-200 translate-y-2">
+    <div id="toastMsg" class="rounded-full bg-slate-900 text-white text-xs sm:text-sm font-semibold px-4 py-2.5 shadow-xl"></div>
+  </div>
+
+  <script>
+    (function () {
+      'use strict';
+
+      const STORAGE_KEY = 'hajun_winter_2026_plan_v4';
+      const SUPABASE_URL = 'https://mjwcbzbpubbfsxlieksx.supabase.co';
+      const SUPABASE_KEY = 'sb_publishable_KUzQaIzGACOBjwS1_WS51Q_NFg8KH5a';
+      const PARENT_PROFILES = {
+        'gogossun@gmail.com': { role: 'mom', name: '엄마', emoji: '👩', initial: '👩', avatarCls: 'bg-rose-100 border border-rose-200 text-base', bubbleMine: 'bg-rose-500 text-white', bubbleOther: 'bg-rose-50 text-rose-900 border border-rose-200' },
+        'haen7777@gmail.com': { role: 'dad', name: '아빠', emoji: '👨', initial: '👨', avatarCls: 'bg-indigo-100 border border-indigo-200 text-base', bubbleMine: 'bg-indigo-600 text-white', bubbleOther: 'bg-indigo-50 text-indigo-900 border border-indigo-200' }
+      };
+      const ROLE_STYLES = {
+        mom: { name: '엄마', emoji: '👩', initial: '👩', avatarCls: 'bg-rose-100 border border-rose-200 text-base', bubbleMine: 'bg-rose-500 text-white', bubbleOther: 'bg-rose-50 text-rose-900 border border-rose-200' },
+        dad: { name: '아빠', emoji: '👨', initial: '👨', avatarCls: 'bg-indigo-100 border border-indigo-200 text-base', bubbleMine: 'bg-indigo-600 text-white', bubbleOther: 'bg-indigo-50 text-indigo-900 border border-indigo-200' },
+        parent: { name: '엄마·아빠', emoji: '👨‍👩‍👦', initial: '👪', avatarCls: 'bg-amber-100 border border-amber-200 text-base', bubbleMine: 'bg-amber-500 text-white', bubbleOther: 'bg-amber-50 text-amber-900 border border-amber-200' },
+        kid: { name: '하준', emoji: '👦', initial: '👦', avatarCls: 'bg-sky-100 border border-sky-200 text-base', bubbleMine: 'bg-sky-600 text-white', bubbleOther: 'bg-white text-slate-800 border border-slate-200' }
+      };
+      let localParentRole = 'mom'; // used only in offline/PIN parent mode
+
+      function getActiveSenderProfile() {
+        if (!isParentMode()) {
+          return { sender: 'kid', ...ROLE_STYLES.kid };
+        }
+        const email = sbUser && sbUser.email ? sbUser.email.toLowerCase() : '';
+        if (email && PARENT_PROFILES[email]) {
+          const p = PARENT_PROFILES[email];
+          return { sender: p.role, name: p.name, initial: p.initial, avatarCls: p.avatarCls, bubbleMine: p.bubbleMine, bubbleOther: p.bubbleOther };
+        }
+        const fallbackRole = localParentRole === 'dad' ? 'dad' : 'mom';
+        return { sender: fallbackRole, ...ROLE_STYLES[fallbackRole] };
+      }
+      let sb = null;
+      let sbConnected = false;
+      let sbUser = null;
+      let sbChannel = null;
+      let chatDbReady = false;
+      let floatingChatOpen = false;
+      let lastSeenMsgCount = 0;
+      try {
+        if (window.supabase && typeof window.supabase.createClient === 'function') {
+          sb = window.supabase.createClient(SUPABASE_URL, SUPABASE_KEY);
+        }
+      } catch (e) {
+        sb = null;
+      }
+
+      function setSyncStatus(ok, text) {
+        sbConnected = !!ok;
+        const dot = document.getElementById('syncDot');
+        const label = document.getElementById('syncStatusText');
+        if (!dot || !label) return;
+        dot.className = 'w-1.5 h-1.5 rounded-full ' + (ok ? 'bg-emerald-300' : 'bg-amber-300');
+        label.textContent = text;
+      }
+
+      async function sbSyncPull() {
+        if (!sb) { setSyncStatus(false, '로컬 모드 (SDK 없음)'); return; }
+        try {
+          const [schedRes, hwRes, compRes] = await Promise.all([
+            sb.from('schedules').select('*'),
+            sb.from('daily_homeworks').select('*').order('created_at', { ascending: true }),
+            sb.from('completions').select('*')
+          ]);
+          if (schedRes.error || hwRes.error || compRes.error) {
+            setSyncStatus(false, 'DB 테이블 설정 대기 (로컬 저장)');
+            return;
+          }
+          // Hydrate schedules if DB has rows
+          if (Array.isArray(schedRes.data) && schedRes.data.length > 0) {
+            const grouped = { '월': [], '화': [], '수': [], '목': [], '금': [] };
+            schedRes.data.forEach((row) => {
+              if (!grouped[row.day]) return;
+              grouped[row.day].push({
+                id: row.id,
+                start: row.start_time,
+                end: row.end_time,
+                title: row.title,
+                category: row.category,
+                note: row.note || ''
+              });
+            });
+            DAYS.forEach((d) => {
+              if (grouped[d].length > 0) state.schedule[d] = grouped[d];
+            });
+          }
+          // Hydrate daily_homeworks from DB
+          if (Array.isArray(hwRes.data)) {
+            const hwMap = {};
+            hwRes.data.forEach((row) => {
+              const dt = row.hw_date;
+              if (!hwMap[dt]) hwMap[dt] = [];
+              hwMap[dt].push({
+                id: row.id,
+                subject: row.subject,
+                title: row.title,
+                note: row.note || '',
+                done: !!row.done
+              });
+            });
+            state.homeworks = hwMap;
+          }
+          // Hydrate completions from DB
+          if (Array.isArray(compRes.data)) {
+            const compMap = {};
+            compRes.data.forEach((row) => {
+              if (row.done) compMap[row.item_id] = true;
+            });
+            state.checked = compMap;
+          }
+          try {
+            const msgRes = await sb.from('family_messages').select('*').order('created_at', { ascending: true }).limit(200);
+            if (!msgRes.error && Array.isArray(msgRes.data)) {
+              state.messages = msgRes.data;
+              chatDbReady = true;
+            }
+          } catch (e) {}
+          saveState();
+          const profLabel = sbUser ? ((PARENT_PROFILES[(sbUser.email || '').toLowerCase()] ? PARENT_PROFILES[(sbUser.email || '').toLowerCase()].emoji + ' ' + PARENT_PROFILES[(sbUser.email || '').toLowerCase()].name : sbUser.email.split('@')[0])) : '';
+          setSyncStatus(true, sbUser ? `실시간 연결 · ${profLabel}` : 'DB 연결됨 · 실시간 동기화');
+          renderAll();
+        } catch (e) {
+          setSyncStatus(false, '오프라인 (로컬 저장)');
+        }
+      }
+
+      async function sbUpsertCompletion(itemId, done) {
+        if (!sb || !sbConnected) return;
+        try {
+          await sb.from('completions').upsert({ item_id: itemId, done: !!done, updated_at: new Date().toISOString() });
+        } catch (e) {}
+      }
+
+      async function sbUpdateHomeworkDone(id, done) {
+        if (!sb || !sbConnected) return;
+        try {
+          const { error } = await sb.from('daily_homeworks').update({ done: !!done }).eq('id', id);
+          if (error) showToast('체크 저장 실패 (DB 정책 확인)');
+        } catch (e) {}
+      }
+
+      async function sbInsertHomework(hwDate, hw) {
+        if (!sb || !sbConnected || !sbUser) return;
+        try {
+          const { error } = await sb.from('daily_homeworks').insert({
+            id: hw.id, hw_date: hwDate, subject: hw.subject, title: hw.title, note: hw.note || '', done: !!hw.done
+          });
+          if (error) showToast('DB 숙제 저장 실패: 부모 계정 로그인 필요');
+        } catch (e) {}
+      }
+
+      async function sbUpdateHomeworkFull(hwDate, hw) {
+        if (!sb || !sbConnected || !sbUser) return;
+        try {
+          const { error } = await sb.from('daily_homeworks').update({
+            hw_date: hwDate, subject: hw.subject, title: hw.title, note: hw.note || ''
+          }).eq('id', hw.id);
+          if (error) showToast('DB 숙제 수정 실패: 부모 계정 로그인 필요');
+        } catch (e) {}
+      }
+
+      async function sbDeleteHomework(id) {
+        if (!sb || !sbConnected || !sbUser) return;
+        try {
+          const { error } = await sb.from('daily_homeworks').delete().eq('id', id);
+          if (error) showToast('DB 숙제 삭제 실패: 부모 계정 로그인 필요');
+        } catch (e) {}
+      }
+
+      async function sbUpsertScheduleItem(day, item) {
+        if (!sb || !sbConnected || !sbUser) return;
+        try {
+          const { error } = await sb.from('schedules').upsert({
+            id: item.id, day, start_time: item.start, end_time: item.end, title: item.title, category: item.category, note: item.note || '', updated_at: new Date().toISOString()
+          });
+          if (error) showToast('DB 시간표 수정 실패: 부모 계정 로그인 필요');
+        } catch (e) {}
+      }
+
+      async function sbSeedAllSchedules() {
+        if (!sb || !sbUser) {
+          showToast('먼저 Supabase 부모 계정으로 로그인해 주세요.');
+          return;
+        }
+        const rows = [];
+        DAYS.forEach((d) => {
+          (state.schedule[d] || []).forEach((it) => {
+            rows.push({
+              id: it.id, day: d, start_time: it.start, end_time: it.end, title: it.title, category: it.category, note: it.note || '', updated_at: new Date().toISOString()
+            });
+          });
+        });
+        try {
+          const { error } = await sb.from('schedules').upsert(rows);
+          if (error) {
+            showToast('DB 업로드 실패: SQL 테이블/정책을 확인하세요.');
+          } else {
+            showToast(`기본 시간표 ${rows.length}개를 Supabase에 올렸어요!`);
+            await sbSyncPull();
+          }
+        } catch (e) {
+          showToast('DB 업로드 중 오류가 발생했어요.');
+        }
+      }
+
+      function sbStartRealtime() {
+        if (!sb || sbChannel) return;
+        try {
+          sbChannel = sb.channel('hajun-plan-realtime')
+            .on('postgres_changes', { event: '*', schema: 'public', table: 'daily_homeworks' }, () => sbSyncPull())
+            .on('postgres_changes', { event: '*', schema: 'public', table: 'completions' }, () => sbSyncPull())
+            .on('postgres_changes', { event: '*', schema: 'public', table: 'schedules' }, () => sbSyncPull())
+            .on('postgres_changes', { event: '*', schema: 'public', table: 'family_messages' }, () => sbSyncPull())
+            .subscribe();
+        } catch (e) {}
+      }
+
+      async function sbInit() {
+        if (!sb) { setSyncStatus(false, '로컬 모드'); return; }
+        try {
+          const { data } = await sb.auth.getSession();
+          if (data && data.session && data.session.user) {
+            sbUser = data.session.user;
+            state.mode = 'parent';
+          }
+          sb.auth.onAuthStateChange((_event, session) => {
+            sbUser = session && session.user ? session.user : null;
+            if (sbUser) {
+              state.mode = 'parent';
+              const profLabel = PARENT_PROFILES[(sbUser.email || '').toLowerCase()] ? PARENT_PROFILES[(sbUser.email || '').toLowerCase()].emoji + ' ' + PARENT_PROFILES[(sbUser.email || '').toLowerCase()].name : sbUser.email.split('@')[0];
+              setSyncStatus(sbConnected, `실시간 연결 · ${profLabel}`);
+            } else if (sbConnected) {
+              setSyncStatus(true, 'DB 연결됨 · 실시간 동기화');
+            }
+            renderAll();
+          });
+        } catch (e) {}
+        await sbSyncPull();
+        sbStartRealtime();
+      }
+      const DAYS = ['월', '화', '수', '목', '금'];
+      const DAY_FULL = { '월': '월요일', '화': '화요일', '수': '수요일', '목': '목요일', '금': '금요일' };
+
+      const CATEGORIES = {
+        academy: {
+          label: '학원·수업',
+          bg: 'bg-indigo-50',
+          border: 'border-indigo-200',
+          text: 'text-indigo-800',
+          badge: 'bg-indigo-100 text-indigo-800',
+          cellBg: '#e0e7ff',
+          cellBorder: '#818cf8',
+          chartColor: '#4f46e5',
+          dot: 'bg-indigo-500'
+        },
+        study: {
+          label: '공부·구몬',
+          bg: 'bg-emerald-50',
+          border: 'border-emerald-200',
+          text: 'text-emerald-800',
+          badge: 'bg-emerald-100 text-emerald-800',
+          cellBg: '#d1fae5',
+          cellBorder: '#34d399',
+          chartColor: '#10b981',
+          dot: 'bg-emerald-500'
+        },
+        meal: {
+          label: '식사·휴식',
+          bg: 'bg-amber-50',
+          border: 'border-amber-200',
+          text: 'text-amber-800',
+          badge: 'bg-amber-100 text-amber-800',
+          cellBg: '#fef3c7',
+          cellBorder: '#fbbf24',
+          chartColor: '#f59e0b',
+          dot: 'bg-amber-500'
+        },
+        free: {
+          label: '자유·독서',
+          bg: 'bg-sky-50',
+          border: 'border-sky-200',
+          text: 'text-sky-800',
+          badge: 'bg-sky-100 text-sky-800',
+          cellBg: '#e0f2fe',
+          cellBorder: '#38bdf8',
+          chartColor: '#0ea5e9',
+          dot: 'bg-sky-500'
+        },
+        routine: {
+          label: '기상·취침',
+          bg: 'bg-violet-50',
+          border: 'border-violet-200',
+          text: 'text-violet-800',
+          badge: 'bg-violet-100 text-violet-800',
+          cellBg: '#ede9fe',
+          cellBorder: '#a78bfa',
+          chartColor: '#8b5cf6',
+          dot: 'bg-violet-500'
+        }
+      };
+
+      const DAY_TIPS = {
+        '월': {
+          style: 'bg-blue-50/90 border-blue-200 text-blue-900',
+          text: '월요일은 8시 기상 후 와이즈리더부터 피아노까지 학원 4곳이 이어져요. 13:30~14:00에 가벼운 간식과 물 한 잔으로 체력을 충전해요!'
+        },
+        '화': {
+          style: 'bg-emerald-50/90 border-emerald-200 text-emerald-900',
+          text: '화요일은 10:00~11:30 도서관, 11:30~12:30 피클볼 특강 후 12:30~13:20 점심이에요. 오후에는 피아노 → 영어 → 수영 순서!'
+        },
+        '수': {
+          style: 'bg-rose-50/90 border-rose-200 text-rose-900',
+          text: '수요일은 09:00~18:00까지 빈틈 없이 9시간 일정이에요. 저녁에는 일찍 씻고 충분히 쉬어가요!'
+        },
+        '목': {
+          style: 'bg-indigo-50/90 border-indigo-200 text-indigo-900',
+          text: '목요일은 오전 와이즈리더(09:00~13:30) 후 피아노·영어·수영이 이어져요. 16:30~17:00에 숨을 고르고 수영장으로 이동해요.'
+        },
+        '금': {
+          style: 'bg-amber-50/90 border-amber-200 text-amber-900',
+          text: '불금은 10:00~11:30 도서관, 12:00~13:00 점심 후 태권도 → 시매쓰 → 피아노, 그리고 저녁 18:15 구몬으로 마무리해요!'
+        }
+      };
+
+      function buildDefaultSchedule() {
+        const morning = (day, targetNote) => [
+          { id: `${day}-m1`, start: '08:00', end: '08:40', title: '기상 및 아침 식사', category: 'meal', note: targetNote },
+          { id: `${day}-m2`, start: '08:40', end: '09:00', title: '준비 · 이동', category: 'routine', note: '오늘 일정과 준비물을 확인해요.' }
+        ];
+        const evening = (day) => [
+          { id: `${day}-e1`, start: '18:00', end: '18:30', title: '귀가 · 손발 씻기', category: 'routine', note: '오늘도 열심히 해냈어요!' },
+          { id: `${day}-e2`, start: '18:30', end: '19:20', title: '저녁 식사', category: 'meal', note: '가족과 함께 맛있는 저녁 시간' },
+          { id: `${day}-e3`, start: '19:20', end: '20:30', title: '자유시간 (놀이·휴식)', category: 'free', note: '하고 싶은 놀이·취미·가족 보드게임 등' },
+          { id: `${day}-e4`, start: '20:30', end: '21:00', title: '독서 · 일기 · 내일 준비', category: 'free', note: '책 읽기, 간단한 방학 일기, 다음 날 가방 챙기기' },
+          { id: `${day}-e5`, start: '21:00', end: '21:30', title: '취침 준비 · 취침', category: 'routine', note: '양치 후 포근하게 푹 자요.' }
+        ];
+
+        return {
+          '월': [
+            ...morning('월', '일어나서 세면 후 든든히 아침 식사! (와이즈리더 등원 준비)'),
+            { id: '월-1', start: '09:00', end: '13:30', title: '와이즈리더', category: 'academy', note: '원본 시간표 · 오전~점심 포함', isOriginal: true },
+            { id: '월-2', start: '13:30', end: '14:00', title: '이동 · 간식 · 휴식', category: 'meal', note: '태권도 가기 전 잠시 휴식' },
+            { id: '월-3', start: '14:00', end: '15:00', title: '태권도', category: 'academy', note: '원본 시간표 · 도복 착용', isOriginal: true },
+            { id: '월-4', start: '15:00', end: '17:00', title: '시매쓰', category: 'academy', note: '원본 시간표 · 수학 교재 챙기기', isOriginal: true },
+            { id: '월-5', start: '17:00', end: '18:00', title: '피아노', category: 'academy', note: '원본 시간표 · 악보 챙기기', isOriginal: true },
+            ...evening('월')
+          ],
+          '화': [
+            ...morning('화', '일어나서 세면 후 든든히 아침 식사!'),
+            { id: '화-1', start: '09:00', end: '10:00', title: '자유시간 · 휴식', category: 'free', note: '도서관 가기 전 여유 시간' },
+            { id: '화-2', start: '10:00', end: '11:30', title: '도서관', category: 'free', note: '책 읽기 · 조용히 공부하기' },
+            { id: '화-3', start: '11:30', end: '12:30', title: '피클볼 특강', category: 'academy', note: '운동화·물병 챙기기' },
+            { id: '화-4', start: '12:30', end: '13:20', title: '점심 식사', category: 'meal', note: '운동 후 든든하게 점심 먹기' },
+            { id: '화-5', start: '13:20', end: '13:30', title: '이동 · 피아노 준비', category: 'meal', note: '수영 가방도 미리 확인해요' },
+            { id: '화-6', start: '13:30', end: '14:30', title: '피아노', category: 'academy', note: '원본 시간표 · 악보 챙기기', isOriginal: true },
+            { id: '화-7', start: '14:30', end: '16:30', title: '영어', category: 'academy', note: '원본 시간표 · 영어 교재', isOriginal: true },
+            { id: '화-8', start: '16:30', end: '17:00', title: '이동 · 간식 · 휴식', category: 'meal', note: '수영장 이동 전 에너지 보충' },
+            { id: '화-9', start: '17:00', end: '18:00', title: '수영', category: 'academy', note: '원본 시간표 · 수영복·수경·수모', isOriginal: true },
+            ...evening('화')
+          ],
+          '수': [
+            ...morning('수', '일어나서 세면 후 든든히 아침 식사! (와이즈리더 등원 준비)'),
+            { id: '수-1', start: '09:00', end: '13:30', title: '와이즈리더', category: 'academy', note: '원본 시간표 · 오전~점심 포함', isOriginal: true },
+            { id: '수-2', start: '13:30', end: '15:00', title: '리틀핑거', category: 'academy', note: '원본 시간표', isOriginal: true },
+            { id: '수-3', start: '15:00', end: '17:00', title: '시매쓰', category: 'academy', note: '원본 시간표 · 수학 교재 챙기기', isOriginal: true },
+            { id: '수-4', start: '17:00', end: '18:00', title: '태권도', category: 'academy', note: '원본 시간표 · 도복 착용', isOriginal: true },
+            ...evening('수')
+          ],
+          '목': [
+            ...morning('목', '일어나서 세면 후 든든히 아침 식사! (와이즈리더 등원 준비)'),
+            { id: '목-1', start: '09:00', end: '13:30', title: '와이즈리더', category: 'academy', note: '원본 시간표 · 오전~점심 포함', isOriginal: true },
+            { id: '목-2', start: '13:30', end: '14:30', title: '피아노', category: 'academy', note: '원본 시간표 · 악보 챙기기', isOriginal: true },
+            { id: '목-3', start: '14:30', end: '16:30', title: '영어', category: 'academy', note: '원본 시간표 · 영어 교재', isOriginal: true },
+            { id: '목-4', start: '16:30', end: '17:00', title: '이동 · 간식 · 휴식', category: 'meal', note: '수영장 이동 전 에너지 보충' },
+            { id: '목-5', start: '17:00', end: '18:00', title: '수영', category: 'academy', note: '원본 시간표 · 수영복·수경·수모', isOriginal: true },
+            ...evening('목')
+          ],
+          '금': [
+            ...morning('금', '일어나서 세면 후 든든히 아침 식사!'),
+            { id: '금-1', start: '09:00', end: '10:00', title: '자유시간 · 휴식', category: 'free', note: '도서관 가기 전 여유 시간' },
+            { id: '금-2', start: '10:00', end: '11:30', title: '도서관', category: 'free', note: '책 읽기 · 조용히 공부하기' },
+            { id: '금-3', start: '11:30', end: '12:00', title: '이동 · 휴식', category: 'meal', note: '점심 식사 전 잠시 쉬기' },
+            { id: '금-4', start: '12:00', end: '13:00', title: '점심 식사', category: 'meal', note: '여유롭게 점심 먹기' },
+            { id: '금-5', start: '13:00', end: '14:00', title: '휴식 · 태권도 준비', category: 'meal', note: '도복 입고 출발 준비' },
+            { id: '금-6', start: '14:00', end: '15:00', title: '태권도', category: 'academy', note: '원본 시간표 · 도복 착용', isOriginal: true },
+            { id: '금-7', start: '15:00', end: '17:00', title: '시매쓰', category: 'academy', note: '원본 시간표 · 수학 교재 챙기기', isOriginal: true },
+            { id: '금-8', start: '17:00', end: '18:00', title: '피아노', category: 'academy', note: '원본 시간표 · 악보 챙기기', isOriginal: true },
+            { id: '금-9', start: '18:00', end: '18:15', title: '귀가 · 손발 씻기', category: 'routine', note: '구몬 선생님 오시기 전 정리' },
+            { id: '금-10', start: '18:15', end: '18:50', title: '구몬', category: 'study', note: '금요일 6시 15분 구몬', isStudyTrack: true },
+            { id: '금-11', start: '18:50', end: '19:30', title: '저녁 식사', category: 'meal', note: '가족과 함께 맛있는 저녁 시간' },
+            { id: '금-12', start: '19:30', end: '20:30', title: '자유시간 (놀이·휴식)', category: 'free', note: '하고 싶은 놀이·취미·가족 보드게임 등' },
+            { id: '금-13', start: '20:30', end: '21:00', title: '독서 · 일기 · 내일 준비', category: 'free', note: '책 읽기, 간단한 방학 일기' },
+            { id: '금-14', start: '21:00', end: '21:30', title: '취침 준비 · 취침', category: 'routine', note: '양치 후 포근하게 푹 자요.' }
+          ]
+        };
+      }
+
+      function getInitialDateStr() {
+        const now = new Date();
+        const jsDay = now.getDay();
+        const target = new Date(now);
+        if (jsDay === 0) target.setDate(now.getDate() + 1); // Sun -> Mon
+        else if (jsDay === 6) target.setDate(now.getDate() + 2); // Sat -> Mon
+        const y = target.getFullYear();
+        const m = String(target.getMonth() + 1).padStart(2, '0');
+        const d = String(target.getDate()).padStart(2, '0');
+        return `${y}-${m}-${d}`;
+      }
+
+      function defaultState() {
+        const initDate = getInitialDateStr();
+        return {
+          schedule: buildDefaultSchedule(),
+          checked: {},      // { [itemId]: true }
+          customTasks: { '월': [], '화': [], '수': [], '목': [], '금': [] }, // [{ id, text, done }]
+          messages: [
+            { id: 'msg-welcome-1', sender: 'mom', sender_name: '엄마', body: '하준아! 겨울방학 계획표 같이 잘 해보자 😊', created_at: new Date(Date.now() - 3600000).toISOString() },
+            { id: 'msg-welcome-dad', sender: 'dad', sender_name: '아빠', body: '아빠도 응원할게! 파이팅 💪', created_at: new Date(Date.now() - 2700000).toISOString() },
+            { id: 'msg-welcome-2', sender: 'kid', sender_name: '하준', body: '네! 오늘 숙제도 열심히 할게요 ★', created_at: new Date(Date.now() - 1800000).toISOString() }
+          ],
+          homeworks: {
+            [initDate]: [
+              { id: 'hw-sample-1', subject: '수학', title: '시매쓰 복습 문제 2쪽 풀기 (예시)', note: '부모 모드에서 수정·삭제할 수 있어요', done: false },
+              { id: 'hw-sample-2', subject: '독서', title: '도서관 책 20분 읽고 한 줄 소감', note: '예시 숙제', done: false }
+            ]
+          },
+          selectedDate: initDate,
+          parentPin: '1234',
+          mode: 'kid',      // 'kid' (default, read-only) or 'parent' (PIN unlocked)
+          selectedDay: getInitialDay(),
+          circleDay: getInitialDay(),
+          activeTab: 'checklist',
+          filterCategory: 'all'
+        };
+      }
+
+      function getInitialDay() {
+        const jsDay = new Date().getDay(); // 0 Sun, 1 Mon..5 Fri, 6 Sat
+        if (jsDay >= 1 && jsDay <= 5) return DAYS[jsDay - 1];
+        return '월';
+      }
+
+      function loadState() {
+        try {
+          const raw = localStorage.getItem(STORAGE_KEY);
+          const base = defaultState();
+          if (!raw) return base;
+          const parsed = JSON.parse(raw);
+          return {
+            ...base,
+            ...parsed,
+            schedule: parsed.schedule && parsed.schedule['월'] ? parsed.schedule : base.schedule,
+            checked: parsed.checked || {},
+            customTasks: { ...base.customTasks, ...(parsed.customTasks || {}) },
+            messages: Array.isArray(parsed.messages) ? parsed.messages : base.messages,
+            homeworks: parsed.homeworks && typeof parsed.homeworks === 'object' ? parsed.homeworks : base.homeworks,
+            selectedDate: parsed.selectedDate || base.selectedDate,
+            parentPin: /^\d{4}$/.test(parsed.parentPin || '') ? parsed.parentPin : '1234',
+            mode: 'kid', // Always start safely in kid mode on reload
+            selectedDay: DAYS.includes(parsed.selectedDay) ? parsed.selectedDay : base.selectedDay,
+            circleDay: DAYS.includes(parsed.circleDay) ? parsed.circleDay : base.circleDay,
+            activeTab: ['checklist', 'weekly', 'circle', 'stats'].includes(parsed.activeTab) ? parsed.activeTab : 'checklist',
+            filterCategory: parsed.filterCategory || 'all'
+          };
+        } catch (e) {
+          return defaultState();
+        }
+      }
+
+      function saveState() {
+        try {
+          localStorage.setItem(STORAGE_KEY, JSON.stringify(state));
+        } catch (e) {
+          // ignore storage errors in restricted contexts
+        }
+      }
+
+      let state = loadState();
+      let categoryChart = null;
+      let completionChart = null;
+      let toastTimer = null;
+
+      function toMinutes(hhmm) {
+        const [h, m] = (hhmm || '00:00').split(':').map(Number);
+        return (isNaN(h) ? 0 : h) * 60 + (isNaN(m) ? 0 : m);
+      }
+
+      function durationMinutes(item) {
+        const diff = toMinutes(item.end) - toMinutes(item.start);
+        return diff > 0 ? diff : 0;
+      }
+
+      function formatDuration(mins) {
+        const h = Math.floor(mins / 60);
+        const m = mins % 60;
+        if (h > 0 && m > 0) return `${h}시간 ${m}분`;
+        if (h > 0) return `${h}시간`;
+        return `${m}분`;
+      }
+
+      function formatHoursDecimal(mins) {
+        const hrs = mins / 60;
+        return Number.isInteger(hrs) ? `${hrs}` : hrs.toFixed(1);
+      }
+
+      function escapeHtml(str) {
+        return String(str || '')
+          .replace(/&/g, '&amp;')
+          .replace(/</g, '&lt;')
+          .replace(/>/g, '&gt;')
+          .replace(/"/g, '&quot;')
+          .replace(/'/g, '&#39;');
+      }
+
+      function showToast(msg) {
+        const el = document.getElementById('toast');
+        const msgEl = document.getElementById('toastMsg');
+        if (!el || !msgEl) return;
+        msgEl.textContent = msg;
+        el.classList.remove('opacity-0', 'translate-y-2');
+        el.classList.add('opacity-100', 'translate-y-0');
+        clearTimeout(toastTimer);
+        toastTimer = setTimeout(() => {
+          el.classList.add('opacity-0', 'translate-y-2');
+          el.classList.remove('opacity-100', 'translate-y-0');
+        }, 2100);
+      }
+
+      function fireConfetti() {
+        if (typeof confetti === 'function') {
+          confetti({ particleCount: 70, spread: 65, origin: { y: 0.65 } });
+        }
+      }
+
+      function isParentMode() {
+        return state.mode === 'parent';
+      }
+
+      function getHwForDate(dateStr) {
+        return state.homeworks[dateStr] || [];
+      }
+
+      function getDayStats(day) {
+        const items = state.schedule[day] || [];
+        const custom = state.customTasks[day] || [];
+        const hw = (day === state.selectedDay) ? getHwForDate(state.selectedDate) : [];
+        const total = items.length + custom.length + hw.length;
+        const done = items.filter((it) => state.checked[it.id]).length
+          + custom.filter((t) => t.done).length
+          + hw.filter((h) => h.done).length;
+        const rate = total > 0 ? Math.round((done / total) * 100) : 0;
+        return { total, done, rate };
+      }
+
+      function renderModeUI() {
+        const parent = isParentMode();
+        const badge = document.getElementById('modeBadge');
+        const toggleLabel = document.getElementById('btnToggleModeLabel');
+        const toggleBtn = document.getElementById('btnToggleMode');
+        if (parent) {
+          const activeProf = getActiveSenderProfile();
+          badge.textContent = `부모 모드(${activeProf.emoji} ${activeProf.name}) · 관리 중`;
+          badge.className = 'inline-flex items-center gap-1.5 rounded-full px-3 py-1 text-xs font-extrabold bg-amber-400/30 text-amber-100 border border-amber-200/50';
+          toggleLabel.textContent = '자녀 모드로 잠그기';
+          toggleBtn.className = 'inline-flex items-center gap-1.5 rounded-xl bg-emerald-400 hover:bg-emerald-300 text-slate-900 text-xs sm:text-sm font-extrabold px-3.5 py-2 shadow-sm transition';
+        } else {
+          badge.textContent = '👦 하준 · 체크 전용';
+          badge.className = 'inline-flex items-center gap-1.5 rounded-full px-3 py-1 text-xs font-extrabold bg-emerald-400/25 text-emerald-100 border border-emerald-200/40';
+          toggleLabel.textContent = '부모 모드';
+          toggleBtn.className = 'inline-flex items-center gap-1.5 rounded-xl bg-amber-400 hover:bg-amber-300 text-slate-900 text-xs sm:text-sm font-extrabold px-3.5 py-2 shadow-sm transition';
+        }
+        document.querySelectorAll('.parent-only').forEach((el) => {
+          el.classList.toggle('hidden', !parent);
+        });
+        const hwSub = document.getElementById('hwSubDesc');
+        if (hwSub) {
+          hwSub.textContent = parent
+            ? '날짜별로 숙제를 등록·수정·삭제할 수 있습니다. 마치면 자녀 모드로 잠가 두세요.'
+            : '부모님이 등록한 오늘의 숙제를 완료하고 체크해 별을 모아 보세요! (수정 불가)';
+        }
+      }
+
+      const HW_SUBJECT_COLORS = {
+        '구몬': 'bg-emerald-100 text-emerald-800',
+        '수학': 'bg-indigo-100 text-indigo-800',
+        '영어': 'bg-sky-100 text-sky-800',
+        '독서': 'bg-amber-100 text-amber-800',
+        '피아노': 'bg-fuchsia-100 text-fuchsia-800',
+        '태권도': 'bg-rose-100 text-rose-800',
+        '기타': 'bg-slate-100 text-slate-700'
+      };
+
+      function shiftDate(dateStr, delta) {
+        const [y, m, d] = dateStr.split('-').map(Number);
+        const dt = new Date(y, m - 1, d);
+        dt.setDate(dt.getDate() + delta);
+        const ny = dt.getFullYear();
+        const nm = String(dt.getMonth() + 1).padStart(2, '0');
+        const nd = String(dt.getDate()).padStart(2, '0');
+        return `${ny}-${nm}-${nd}`;
+      }
+
+      function syncDayFromDate(dateStr) {
+        const [y, m, d] = dateStr.split('-').map(Number);
+        const dt = new Date(y, m - 1, d);
+        const jsDay = dt.getDay();
+        if (jsDay >= 1 && jsDay <= 5) {
+          state.selectedDay = DAYS[jsDay - 1];
+        }
+      }
+
+      function renderHomeworks() {
+        const dateInput = document.getElementById('hwDateInput');
+        if (dateInput) dateInput.value = state.selectedDate;
+        const list = getHwForDate(state.selectedDate);
+        const doneCount = list.filter((h) => h.done).length;
+        const badge = document.getElementById('hwCountBadge');
+        if (badge) badge.textContent = `${doneCount} / ${list.length}`;
+
+        const container = document.getElementById('hwListContainer');
+        if (!container) return;
+
+        if (list.length === 0) {
+          container.innerHTML = `<div class="rounded-2xl border border-dashed border-amber-200 bg-amber-50/40 p-4 text-center text-xs text-slate-500">
+            ${isParentMode() ? '이 날짜에 등록된 숙제가 없습니다. 위에서 숙제를 추가해 보세요!' : '이 날짜에는 등록된 숙제가 없어요. 편하게 쉬거나 독서해 볼까요?'}
+          </div>`;
+          return;
+        }
+
+        const parent = isParentMode();
+        container.innerHTML = list.map((hw) => {
+          const pillCls = HW_SUBJECT_COLORS[hw.subject] || HW_SUBJECT_COLORS['기타'];
+          return `
+            <div class="flex items-start sm:items-center gap-3 rounded-2xl p-3 border transition ${hw.done ? 'bg-slate-50 border-slate-200 opacity-75' : 'bg-white border-amber-200/80'}">
+              <button type="button" data-hw-toggle="${escapeHtml(hw.id)}" aria-label="숙제 완료 체크"
+                class="checkbox-circle shrink-0 mt-0.5 sm:mt-0 w-7 h-7 rounded-full border-2 flex items-center justify-center ${
+                  hw.done ? 'bg-emerald-500 border-emerald-500 text-white' : 'bg-white border-amber-400 hover:border-emerald-500 text-transparent'
+                }">
+                <svg class="w-4 h-4" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="3"><polyline points="20 6 9 17 4 12"/></svg>
+              </button>
+              <div class="flex-1 min-w-0 cursor-pointer" data-hw-toggle="${escapeHtml(hw.id)}">
+                <div class="flex flex-wrap items-center gap-1.5 mb-0.5">
+                  <span class="text-[11px] font-bold px-2 py-0.5 rounded-full ${pillCls}">${escapeHtml(hw.subject)}</span>
+                  <span class="text-sm font-extrabold ${hw.done ? 'line-through text-slate-400' : 'text-slate-900'}">${escapeHtml(hw.title)}</span>
+                </div>
+                ${hw.note ? `<p class="text-xs ${hw.done ? 'text-slate-400' : 'text-slate-500'}">${escapeHtml(hw.note)}</p>` : ''}
+              </div>
+              ${parent ? `
+                <div class="no-print flex items-center gap-1 shrink-0">
+                  <button type="button" data-hw-edit="${escapeHtml(hw.id)}" title="숙제 수정" class="rounded-lg p-1.5 text-slate-400 hover:text-blue-700 hover:bg-blue-50 transition">
+                    <svg class="w-4 h-4" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M12 20h9"/><path d="M16.5 3.5a2.121 2.121 0 0 1 3 3L7 19l-4 1 1-4L16.5 3.5z"/></svg>
+                  </button>
+                  <button type="button" data-hw-del="${escapeHtml(hw.id)}" title="숙제 삭제" class="rounded-lg p-1.5 text-slate-400 hover:text-rose-600 hover:bg-rose-50 transition">
+                    <svg class="w-4 h-4" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><polyline points="3 6 5 6 21 6"/><path d="M19 6l-1 14H6L5 6"/><path d="M10 11v6M14 11v6"/><path d="M9 6V4h6v2"/></svg>
+                  </button>
+                </div>
+              ` : ''}
+            </div>
+          `;
+        }).join('');
+
+        container.querySelectorAll('[data-hw-toggle]').forEach((el) => {
+          el.addEventListener('click', () => {
+            const id = el.dataset.hwToggle;
+            const before = getDayStats(state.selectedDay).rate;
+            let nextHwDone = false;
+            state.homeworks[state.selectedDate] = getHwForDate(state.selectedDate).map((h) => {
+              if (h.id === id) { nextHwDone = !h.done; return { ...h, done: nextHwDone }; }
+              return h;
+            });
+            saveState();
+            sbUpdateHomeworkDone(id, nextHwDone);
+            renderAll();
+            if (getDayStats(state.selectedDay).rate === 100 && before < 100) {
+              fireConfetti();
+              showToast('오늘의 숙제와 일정 100% 완료! 최고예요!');
+            }
+          });
+        });
+
+        container.querySelectorAll('[data-hw-edit]').forEach((btn) => {
+          btn.addEventListener('click', (e) => {
+            e.stopPropagation();
+            openHwEditModal(btn.dataset.hwEdit);
+          });
+        });
+
+        container.querySelectorAll('[data-hw-del]').forEach((btn) => {
+          btn.addEventListener('click', (e) => {
+            e.stopPropagation();
+            const id = btn.dataset.hwDel;
+            state.homeworks[state.selectedDate] = getHwForDate(state.selectedDate).filter((h) => h.id !== id);
+            saveState();
+            sbDeleteHomework(id);
+            renderAll();
+            showToast('숙제를 삭제했어요.');
+          });
+        });
+      }
+
+      function renderKPIs() {
+        const day = state.selectedDay;
+        const ds = getDayStats(day);
+        document.getElementById('kpiDayBadge').textContent = DAY_FULL[day];
+        document.getElementById('kpiRate').textContent = `${ds.rate}%`;
+        document.getElementById('kpiRateBar').style.width = `${ds.rate}%`;
+        document.getElementById('kpiDoneCount').textContent = `${ds.done}`;
+        document.getElementById('kpiTotalCount').textContent = `/ ${ds.total}개`;
+
+        const cheer = document.getElementById('kpiCheerText');
+        if (ds.total === 0) cheer.textContent = '일정을 추가해 보세요!';
+        else if (ds.rate === 100) cheer.textContent = '대단해요! 오늘 계획 100% 완료!';
+        else if (ds.rate >= 60) cheer.textContent = '조금만 더 하면 오늘도 완벽 달성!';
+        else if (ds.rate >= 25) cheer.textContent = '아주 좋아요! 꾸준히 진행 중이에요.';
+        else cheer.textContent = '하나씩 체크하며 별을 모아봐요!';
+
+        let totalStars = 0;
+        let perfectDays = 0;
+        let academyMins = 0;
+        let studyMins = 0;
+
+        DAYS.forEach((d) => {
+          const s = getDayStats(d);
+          totalStars += s.done;
+          if (s.total > 0 && s.rate === 100) perfectDays += 1;
+          (state.schedule[d] || []).forEach((it) => {
+            if (it.category === 'academy') academyMins += durationMinutes(it);
+            if (it.category === 'study') studyMins += durationMinutes(it);
+          });
+        });
+
+        document.getElementById('kpiStars').textContent = `${totalStars}`;
+        document.getElementById('kpiPerfectDays').textContent = `100% 완료한 날: ${perfectDays}일`;
+        document.getElementById('kpiAcademyHours').textContent = formatHoursDecimal(academyMins);
+        document.getElementById('kpiStudyHours').textContent = `구몬·자율학습 주 ${formatHoursDecimal(studyMins)}시간 별도`;
+      }
+
+      function renderTabs() {
+        document.querySelectorAll('.tab-btn').forEach((btn) => {
+          const isActive = btn.dataset.tab === state.activeTab;
+          btn.setAttribute('aria-selected', isActive ? 'true' : 'false');
+        });
+        document.querySelectorAll('.tab-panel').forEach((panel) => {
+          panel.classList.toggle('hidden', panel.id !== `panel-${state.activeTab}`);
+        });
+      }
+
+      function renderDaySelector() {
+        const container = document.getElementById('daySelector');
+        container.innerHTML = DAYS.map((day) => {
+          const stats = getDayStats(day);
+          const active = day === state.selectedDay;
+          return `
+            <button type="button" data-day="${day}"
+              class="day-pill shrink-0 flex flex-col items-center justify-center rounded-2xl px-4 py-2 min-w-[68px] border transition ${
+                active
+                  ? 'bg-blue-900 text-white border-blue-900 shadow-md'
+                  : 'bg-slate-50 text-slate-700 border-slate-200 hover:bg-slate-100'
+              }">
+              <span class="text-sm font-extrabold">${day}요일</span>
+              <span class="text-[11px] font-semibold mt-0.5 ${active ? 'text-sky-200' : stats.rate === 100 ? 'text-emerald-600' : 'text-slate-400'}">
+                ${stats.rate === 100 ? '★ 100%' : `${stats.rate}%`}
+              </span>
+            </button>
+          `;
+        }).join('');
+
+        container.querySelectorAll('.day-pill').forEach((btn) => {
+          btn.addEventListener('click', () => {
+            state.selectedDay = btn.dataset.day;
+            saveState();
+            renderAll();
+          });
+        });
+      }
+
+      function renderCategoryFilters() {
+        const container = document.getElementById('categoryFilterBar');
+        const options = [
+          { key: 'all', label: '전체 보기' },
+          ...Object.entries(CATEGORIES).map(([key, c]) => ({ key, label: c.label }))
+        ];
+        container.innerHTML = options.map((opt) => {
+          const active = state.filterCategory === opt.key;
+          return `
+            <button type="button" data-filter="${opt.key}"
+              class="filter-pill text-xs font-bold px-3 py-1.5 rounded-full border transition ${
+                active
+                  ? 'bg-slate-900 text-white border-slate-900'
+                  : 'bg-white text-slate-600 border-slate-200 hover:bg-slate-50'
+              }">
+              ${opt.label}
+            </button>
+          `;
+        }).join('');
+
+        container.querySelectorAll('.filter-pill').forEach((btn) => {
+          btn.addEventListener('click', () => {
+            state.filterCategory = btn.dataset.filter;
+            saveState();
+            renderChecklist();
+            renderCategoryFilters();
+          });
+        });
+      }
+
+      function renderChecklist() {
+        const day = state.selectedDay;
+        const tip = DAY_TIPS[day];
+        const banner = document.getElementById('dayHighlightBanner');
+        banner.className = `mb-5 rounded-2xl px-4 py-3 text-xs sm:text-sm font-medium flex items-start gap-2.5 border ${tip.style}`;
+        banner.innerHTML = `
+          <svg class="w-4 h-4 shrink-0 mt-0.5" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2"><circle cx="12" cy="12" r="10"/><line x1="12" y1="16" x2="12" y2="12"/><line x1="12" y1="8" x2="12.01" y2="8"/></svg>
+          <span>${escapeHtml(tip.text)}</span>
+        `;
+
+        const container = document.getElementById('checklistContainer');
+        const sortedItems = [...(state.schedule[day] || [])].sort((a, b) => toMinutes(a.start) - toMinutes(b.start));
+        const filtered = state.filterCategory === 'all'
+          ? sortedItems
+          : sortedItems.filter((it) => it.category === state.filterCategory);
+
+        if (filtered.length === 0) {
+          container.innerHTML = `
+            <div class="bg-white rounded-2xl p-8 text-center border border-dashed border-slate-300 text-sm text-slate-500">
+              선택한 구분의 일정이 없습니다.
+            </div>
+          `;
+        } else {
+          container.innerHTML = filtered.map((item) => {
+            const cat = CATEGORIES[item.category] || CATEGORIES.routine;
+            const done = !!state.checked[item.id];
+            const dur = formatDuration(durationMinutes(item));
+            return `
+              <div class="schedule-card flex items-start sm:items-center gap-3 sm:gap-4 rounded-2xl p-3.5 sm:p-4 border ${
+                done ? 'bg-slate-50 border-slate-200 opacity-75' : `bg-white ${cat.border}`
+              }">
+                <button type="button" data-toggle-id="${escapeHtml(item.id)}" aria-label="완료 체크"
+                  class="checkbox-circle shrink-0 mt-0.5 sm:mt-0 w-7 h-7 rounded-full border-2 flex items-center justify-center ${
+                    done
+                      ? 'bg-emerald-500 border-emerald-500 text-white'
+                      : 'bg-white border-slate-300 hover:border-blue-600 text-transparent'
+                  }">
+                  <svg class="w-4 h-4" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="3"><polyline points="20 6 9 17 4 12"/></svg>
+                </button>
+
+                <div class="flex-1 min-w-0 cursor-pointer" data-toggle-id="${escapeHtml(item.id)}">
+                  <div class="flex flex-wrap items-center gap-2 mb-1">
+                    <span class="text-xs font-extrabold tabular-nums text-slate-700 bg-slate-100 px-2 py-0.5 rounded-md">
+                      ${escapeHtml(item.start)} ~ ${escapeHtml(item.end)}
+                    </span>
+                    <span class="text-[11px] font-bold px-2 py-0.5 rounded-full ${cat.badge}">${cat.label}</span>
+                    <span class="text-[11px] font-medium text-slate-400">${dur}</span>
+                  </div>
+                  <div class="text-sm sm:text-base font-extrabold ${done ? 'line-through text-slate-400' : 'text-slate-900'}">
+                    ${escapeHtml(item.title)}
+                  </div>
+                  ${item.note ? `<p class="text-xs mt-0.5 ${done ? 'text-slate-400' : 'text-slate-500'}">${escapeHtml(item.note)}</p>` : ''}
+                </div>
+
+                ${isParentMode() ? `
+                <button type="button" data-edit-id="${escapeHtml(item.id)}" data-edit-day="${day}"
+                  title="일정 수정"
+                  class="no-print shrink-0 rounded-xl p-2 text-slate-400 hover:text-blue-700 hover:bg-blue-50 transition">
+                  <svg class="w-4 h-4" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M12 20h9"/><path d="M16.5 3.5a2.121 2.121 0 0 1 3 3L7 19l-4 1 1-4L16.5 3.5z"/></svg>
+                </button>` : ''}
+              </div>
+            `;
+          }).join('');
+        }
+
+        container.querySelectorAll('[data-toggle-id]').forEach((el) => {
+          el.addEventListener('click', () => toggleScheduleItem(el.dataset.toggleId));
+        });
+        container.querySelectorAll('[data-edit-id]').forEach((el) => {
+          el.addEventListener('click', (e) => {
+            e.stopPropagation();
+            openEditModal(el.dataset.editDay, el.dataset.editId);
+          });
+        });
+
+        renderCustomTasks();
+      }
+
+      function toggleScheduleItem(id) {
+        const beforeRate = getDayStats(state.selectedDay).rate;
+        const nextDone = !state.checked[id];
+        if (nextDone) {
+          state.checked[id] = true;
+        } else {
+          delete state.checked[id];
+        }
+        saveState();
+        sbUpsertCompletion(id, nextDone);
+        renderAll();
+        const afterRate = getDayStats(state.selectedDay).rate;
+        if (afterRate === 100 && beforeRate < 100) {
+          fireConfetti();
+          showToast(`${DAY_FULL[state.selectedDay]} 계획 100% 달성! 최고예요!`);
+        }
+      }
+
+      function renderCustomTasks() {
+        const day = state.selectedDay;
+        document.getElementById('customTaskDayLabel').textContent = DAY_FULL[day];
+        const list = state.customTasks[day] || [];
+        const container = document.getElementById('customTaskList');
+
+        if (list.length === 0) {
+          container.innerHTML = `<p class="text-xs text-slate-400 py-2">아직 추가된 메모가 없습니다.</p>`;
+          return;
+        }
+
+        container.innerHTML = list.map((task) => `
+          <div class="flex items-center gap-3 rounded-xl px-3 py-2.5 border ${task.done ? 'bg-slate-50 border-slate-200' : 'bg-white border-slate-200'}">
+            <button type="button" data-custom-toggle="${escapeHtml(task.id)}"
+              class="w-6 h-6 shrink-0 rounded-full border-2 flex items-center justify-center transition ${
+                task.done ? 'bg-emerald-500 border-emerald-500 text-white' : 'border-slate-300 text-transparent hover:border-blue-600'
+              }">
+              <svg class="w-3.5 h-3.5" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="3"><polyline points="20 6 9 17 4 12"/></svg>
+            </button>
+            <span class="flex-1 text-sm ${task.done ? 'line-through text-slate-400' : 'text-slate-800 font-medium'}">${escapeHtml(task.text)}</span>
+            ${isParentMode() ? `
+            <button type="button" data-custom-del="${escapeHtml(task.id)}" class="no-print text-slate-400 hover:text-rose-600 p-1 rounded-lg transition" title="삭제">
+              <svg class="w-4 h-4" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><polyline points="3 6 5 6 21 6"/><path d="M19 6l-1 14H6L5 6"/><path d="M10 11v6M14 11v6"/><path d="M9 6V4h6v2"/></svg>
+            </button>` : ''}
+          </div>
+        `).join('');
+
+        container.querySelectorAll('[data-custom-toggle]').forEach((btn) => {
+          btn.addEventListener('click', () => {
+            const id = btn.dataset.customToggle;
+            const before = getDayStats(day).rate;
+            state.customTasks[day] = state.customTasks[day].map((t) => t.id === id ? { ...t, done: !t.done } : t);
+            saveState();
+            renderAll();
+            if (getDayStats(day).rate === 100 && before < 100) {
+              fireConfetti();
+              showToast(`${DAY_FULL[day]} 계획 100% 달성! 최고예요!`);
+            }
+          });
+        });
+
+        container.querySelectorAll('[data-custom-del]').forEach((btn) => {
+          btn.addEventListener('click', () => {
+            const id = btn.dataset.customDel;
+            state.customTasks[day] = state.customTasks[day].filter((t) => t.id !== id);
+            saveState();
+            renderAll();
+            showToast('추가 할 일을 삭제했어요.');
+          });
+        });
+      }
+
+      function renderWeeklyTable() {
+        const legend = document.getElementById('weeklyLegend');
+        legend.innerHTML = Object.values(CATEGORIES).map((c) => `
+          <span class="inline-flex items-center gap-1.5 rounded-full px-2.5 py-1 font-semibold ${c.badge}">
+            <span class="w-2 h-2 rounded-full ${c.dot}"></span>${c.label}
+          </span>
+        `).join('');
+
+        // 30-min slots from 08:00 (480) to 21:30 (1290)
+        const startGrid = 480;
+        const endGrid = 1290;
+        const step = 30;
+        const slots = [];
+        for (let t = startGrid; t < endGrid; t += step) {
+          slots.push(t);
+        }
+
+        const occupied = {};
+        DAYS.forEach((d) => { occupied[d] = new Set(); });
+
+        const tbody = document.getElementById('weeklyTableBody');
+        let html = '';
+
+        slots.forEach((slotMin, idx) => {
+          const hh = String(Math.floor(slotMin / 60)).padStart(2, '0');
+          const mm = String(slotMin % 60).padStart(2, '0');
+          const nextMin = slotMin + step;
+          const nhh = String(Math.floor(nextMin / 60)).padStart(2, '0');
+          const nmm = String(nextMin % 60).padStart(2, '0');
+
+          html += `<tr class="h-9 border-b border-slate-100">`;
+          html += `<td class="py-1 px-2 text-center font-semibold text-slate-500 border-r border-slate-200 bg-slate-50 tabular-nums sticky left-0 z-10">${hh}:${mm}~${nhh}:${nmm}</td>`;
+
+          DAYS.forEach((day) => {
+            if (occupied[day].has(idx)) return;
+
+            const items = (state.schedule[day] || []).filter((it) => {
+              const s = toMinutes(it.start);
+              const e = toMinutes(it.end);
+              return s >= slotMin && s < slotMin + step && e > s;
+            });
+
+            if (items.length > 0) {
+              const sortedSlotItems = [...items].sort((a, b) => toMinutes(a.start) - toMinutes(b.start));
+              const maxEnd = Math.max(...sortedSlotItems.map((it) => toMinutes(it.end)));
+              const spanCount = Math.max(1, Math.min(slots.length - idx, Math.ceil((maxEnd - slotMin) / step)));
+              for (let k = 0; k < spanCount; k++) occupied[day].add(idx + k);
+              const cardsHtml = sortedSlotItems.map((item) => {
+                const cat = CATEGORIES[item.category] || CATEGORIES.routine;
+                const done = !!state.checked[item.id];
+                return `
+                  <div data-wk-toggle="${escapeHtml(item.id)}"
+                    style="background-color:${done ? '#f1f5f9' : cat.cellBg}; border-left: 4px solid ${done ? '#94a3b8' : cat.cellBorder};"
+                    class="timetable-cell relative ${sortedSlotItems.length === 1 ? 'h-full' : 'flex-1'} min-h-[28px] rounded-lg px-2 py-1 cursor-pointer flex flex-col justify-center">
+                    <div class="flex items-start justify-between gap-1">
+                      <span class="font-extrabold text-[11px] sm:text-xs leading-tight ${done ? 'line-through text-slate-400' : 'text-slate-900'}">
+                        ${done ? '✓ ' : ''}${escapeHtml(item.title)}
+                      </span>
+                      ${isParentMode() ? `
+                      <button type="button" data-wk-edit="${escapeHtml(item.id)}" data-wk-day="${day}"
+                        class="no-print shrink-0 text-slate-400 hover:text-blue-800 p-0.5 rounded" title="수정">
+                        <svg class="w-3 h-3" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5"><path d="M12 20h9"/><path d="M16.5 3.5a2.121 2.121 0 0 1 3 3L7 19l-4 1 1-4L16.5 3.5z"/></svg>
+                      </button>` : ''}
+                    </div>
+                    ${(spanCount >= 2 || sortedSlotItems.length > 1) ? `<span class="text-[10px] mt-0.5 ${done ? 'text-slate-400' : 'text-slate-600'} tabular-nums">${escapeHtml(item.start)}~${escapeHtml(item.end)}</span>` : ''}
+                  </div>
+                `;
+              }).join('');
+              html += `
+                <td rowspan="${spanCount}" class="p-1 border-r border-slate-200 align-top">
+                  <div class="flex flex-col gap-1 h-full">${cardsHtml}</div>
+                </td>
+              `;
+            } else {
+              html += `<td class="border-r border-slate-100 bg-white"></td>`;
+            }
+          });
+          html += `</tr>`;
+        });
+
+        tbody.innerHTML = html;
+
+        tbody.querySelectorAll('[data-wk-toggle]').forEach((el) => {
+          el.addEventListener('click', () => toggleScheduleItem(el.dataset.wkToggle));
+        });
+        tbody.querySelectorAll('[data-wk-edit]').forEach((el) => {
+          el.addEventListener('click', (e) => {
+            e.stopPropagation();
+            openEditModal(el.dataset.wkDay, el.dataset.wkEdit);
+          });
+        });
+      }
+
+      function polarToCartesian(cx, cy, r, angleDeg) {
+        const rad = (angleDeg - 90) * Math.PI / 180;
+        return { x: cx + r * Math.cos(rad), y: cy + r * Math.sin(rad) };
+      }
+
+      function describeWedge(cx, cy, r, startAngle, endAngle) {
+        const start = polarToCartesian(cx, cy, r, startAngle);
+        const end = polarToCartesian(cx, cy, r, endAngle);
+        const largeArc = endAngle - startAngle > 180 ? 1 : 0;
+        return `M ${cx} ${cy} L ${start.x.toFixed(2)} ${start.y.toFixed(2)} A ${r} ${r} 0 ${largeArc} 1 ${end.x.toFixed(2)} ${end.y.toFixed(2)} Z`;
+      }
+
+      function renderCircleView() {
+        const selector = document.getElementById('circleDaySelector');
+        selector.innerHTML = DAYS.map((d) => `
+          <button type="button" data-circle-day="${d}"
+            class="px-3 py-1.5 rounded-xl text-xs font-bold border transition ${
+              state.circleDay === d
+                ? 'bg-blue-900 text-white border-blue-900'
+                : 'bg-slate-50 text-slate-600 border-slate-200 hover:bg-slate-100'
+            }">
+            ${d}요일
+          </button>
+        `).join('');
+
+        selector.querySelectorAll('[data-circle-day]').forEach((btn) => {
+          btn.addEventListener('click', () => {
+            state.circleDay = btn.dataset.circleDay;
+            saveState();
+            renderCircleView();
+          });
+        });
+
+        const day = state.circleDay;
+        document.getElementById('circleSideTitle').textContent = DAY_FULL[day];
+        const items = [...(state.schedule[day] || [])].sort((a, b) => toMinutes(a.start) - toMinutes(b.start));
+
+        // Add sleep segments so full 24h clock is closed cleanly
+        const segments = [
+          { title: '취침 (수면)', start: '00:00', end: '08:00', category: 'routine', note: '밤새 푹 자는 시간', isSleep: true },
+          ...items,
+          { title: '취침 (수면)', start: '21:30', end: '24:00', category: 'routine', note: '밤새 푹 자는 시간', isSleep: true }
+        ];
+
+        const svg = document.getElementById('circleChartSvg');
+        const cx = 210, cy = 210, r = 158;
+        let paths = '';
+
+        segments.forEach((seg, idx) => {
+          const sMin = toMinutes(seg.start);
+          const eMin = toMinutes(seg.end);
+          if (eMin <= sMin) return;
+          const a1 = (sMin / 1440) * 360;
+          const a2 = (eMin / 1440) * 360;
+          const cat = CATEGORIES[seg.category] || CATEGORIES.routine;
+          const fill = seg.isSleep ? '#cbd5e1' : cat.cellBg;
+          const stroke = '#ffffff';
+          const midA = (a1 + a2) / 2;
+          const labelPos = polarToCartesian(cx, cy, r * 0.68, midA);
+          const showLabel = (eMin - sMin) >= 60;
+          const shortTitle = seg.title.length > 6 ? seg.title.slice(0, 6) + '…' : seg.title;
+
+          paths += `
+            <g class="cursor-pointer circle-seg" data-seg-idx="${idx}">
+              <path d="${describeWedge(cx, cy, r, a1, a2)}" fill="${fill}" stroke="${stroke}" stroke-width="2" />
+              ${showLabel ? `<text x="${labelPos.x.toFixed(1)}" y="${labelPos.y.toFixed(1)}" text-anchor="middle" dominant-baseline="middle" font-size="10.5" font-weight="700" fill="${seg.isSleep ? '#334155' : '#0f172a'}">${escapeHtml(shortTitle)}</text>` : ''}
+            </g>
+          `;
+        });
+
+        // Hour ticks & numbers
+        let ticks = '';
+        for (let h = 0; h < 24; h++) {
+          const angle = (h / 24) * 360;
+          const outer = polarToCartesian(cx, cy, r + 6, angle);
+          const inner = polarToCartesian(cx, cy, r, angle);
+          const isMajor = h % 3 === 0;
+          ticks += `<line x1="${inner.x.toFixed(1)}" y1="${inner.y.toFixed(1)}" x2="${outer.x.toFixed(1)}" y2="${outer.y.toFixed(1)}" stroke="${isMajor ? '#334155' : '#94a3b8'}" stroke-width="${isMajor ? 2 : 1}" />`;
+          if (h % 2 === 0) {
+            const np = polarToCartesian(cx, cy, r + 22, angle);
+            ticks += `<text x="${np.x.toFixed(1)}" y="${np.y.toFixed(1)}" text-anchor="middle" dominant-baseline="middle" font-size="11.5" font-weight="700" fill="#334155">${h}</text>`;
+          }
+        }
+
+        // Center hub
+        const hub = `
+          <circle cx="${cx}" cy="${cy}" r="36" fill="#ffffff" stroke="#cbd5e1" stroke-width="1.5" />
+          <text x="${cx}" y="${cy - 6}" text-anchor="middle" font-size="12" font-weight="800" fill="#1e3a8a">${day}요일</text>
+          <text x="${cx}" y="${cy + 10}" text-anchor="middle" font-size="10" font-weight="600" fill="#64748b">24시간</text>
+        `;
+
+        svg.innerHTML = paths + ticks + hub;
+
+        const infoBox = document.getElementById('circleSelectedInfo');
+        svg.querySelectorAll('.circle-seg').forEach((g) => {
+          g.addEventListener('click', () => {
+            const seg = segments[Number(g.dataset.segIdx)];
+            const cat = CATEGORIES[seg.category] || CATEGORIES.routine;
+            infoBox.innerHTML = `
+              <span class="font-extrabold text-slate-900">${escapeHtml(seg.title)}</span>
+              <span class="mx-1.5 text-slate-300">|</span>
+              <span class="font-semibold text-blue-800 tabular-nums">${seg.start} ~ ${seg.end}</span>
+              <span class="ml-2 text-xs px-2 py-0.5 rounded-full ${seg.isSleep ? 'bg-slate-200 text-slate-700' : cat.badge}">${seg.isSleep ? '수면' : cat.label}</span>
+              ${seg.note ? `<div class="text-xs text-slate-500 mt-1">${escapeHtml(seg.note)}</div>` : ''}
+            `;
+          });
+        });
+
+        // Side list
+        const legendList = document.getElementById('circleLegendList');
+        legendList.innerHTML = items.map((it) => {
+          const cat = CATEGORIES[it.category] || CATEGORIES.routine;
+          const done = !!state.checked[it.id];
+          return `
+            <div class="flex items-center gap-2.5 rounded-xl px-3 py-2 border border-slate-100 bg-slate-50/70">
+              <span class="w-2.5 h-2.5 rounded-full shrink-0" style="background-color:${cat.cellBorder}"></span>
+              <span class="text-xs font-bold tabular-nums text-slate-500 w-[86px] shrink-0">${it.start}~${it.end}</span>
+              <span class="text-xs font-bold flex-1 truncate ${done ? 'line-through text-slate-400' : 'text-slate-800'}">${escapeHtml(it.title)}</span>
+              <span class="text-[10px] font-bold px-2 py-0.5 rounded-full ${cat.badge} shrink-0">${cat.label}</span>
+            </div>
+          `;
+        }).join('');
+      }
+
+      function renderStats() {
+        const catTotals = { academy: 0, study: 0, meal: 0, free: 0, routine: 0 };
+        const subjectMap = {};
+
+        DAYS.forEach((d) => {
+          (state.schedule[d] || []).forEach((it) => {
+            const m = durationMinutes(it);
+            if (catTotals[it.category] !== undefined) catTotals[it.category] += m;
+            if (it.category === 'academy' || it.category === 'study') {
+              const key = `${it.title}||${it.category}`;
+              if (!subjectMap[key]) {
+                subjectMap[key] = { title: it.title, category: it.category, days: new Set(), count: 0, mins: 0 };
+              }
+              subjectMap[key].days.add(d);
+              subjectMap[key].count += 1;
+              subjectMap[key].mins += m;
+            }
+          });
+        });
+
+        // Table
+        const rows = Object.values(subjectMap).sort((a, b) => b.mins - a.mins);
+        const tbody = document.getElementById('statsSubjectBody');
+        tbody.innerHTML = rows.map((r) => {
+          const cat = CATEGORIES[r.category];
+          return `
+            <tr class="hover:bg-slate-50">
+              <td class="py-2.5 px-3 font-bold text-slate-900">${escapeHtml(r.title)}</td>
+              <td class="py-2.5 px-3"><span class="text-[11px] font-bold px-2 py-0.5 rounded-full ${cat.badge}">${cat.label}</span></td>
+              <td class="py-2.5 px-3 text-slate-600">${[...r.days].join(' · ')}</td>
+              <td class="py-2.5 px-3 text-right tabular-nums text-slate-700">${r.count}회</td>
+              <td class="py-2.5 px-3 text-right tabular-nums font-bold text-slate-900">${formatDuration(r.mins)}</td>
+            </tr>
+          `;
+        }).join('');
+
+        const totalCount = rows.reduce((s, r) => s + r.count, 0);
+        const totalMins = rows.reduce((s, r) => s + r.mins, 0);
+        document.getElementById('statsSubjectFoot').innerHTML = `
+          <tr>
+            <td class="py-3 px-3 text-slate-900" colspan="3">학원 · 구몬 · 자율학습 합계</td>
+            <td class="py-3 px-3 text-right tabular-nums text-slate-900">${totalCount}회</td>
+            <td class="py-3 px-3 text-right tabular-nums text-indigo-800">${formatDuration(totalMins)}</td>
+          </tr>
+        `;
+
+        // Charts (only initialize when Chart.js loaded and panel visible or update safely)
+        if (typeof Chart === 'undefined') return;
+
+        const catLabels = Object.keys(catTotals).map((k) => CATEGORIES[k].label);
+        const catData = Object.keys(catTotals).map((k) => Number((catTotals[k] / 60).toFixed(1)));
+        const catColors = Object.keys(catTotals).map((k) => CATEGORIES[k].chartColor);
+
+        const ctxCat = document.getElementById('chartCategory');
+        if (categoryChart) categoryChart.destroy();
+        categoryChart = new Chart(ctxCat, {
+          type: 'doughnut',
+          data: {
+            labels: catLabels,
+            datasets: [{
+              data: catData,
+              backgroundColor: catColors,
+              borderWidth: 2,
+              borderColor: '#ffffff'
+            }]
+          },
+          options: {
+            responsive: true,
+            maintainAspectRatio: false,
+            cutout: '58%',
+            plugins: {
+              legend: { position: 'bottom', labels: { font: { size: 12, weight: '600' }, padding: 14 } },
+              tooltip: {
+                callbacks: {
+                  label: (ctx) => ` ${ctx.label}: ${ctx.raw}시간`
+                }
+              }
+            }
+          }
+        });
+
+        const dayRates = DAYS.map((d) => getDayStats(d).rate);
+        const ctxComp = document.getElementById('chartCompletion');
+        if (completionChart) completionChart.destroy();
+        completionChart = new Chart(ctxComp, {
+          type: 'bar',
+          data: {
+            labels: DAYS.map((d) => `${d}요일`),
+            datasets: [{
+              label: '달성률 (%)',
+              data: dayRates,
+              backgroundColor: dayRates.map((r) => r === 100 ? '#10b981' : '#3b82f6'),
+              borderRadius: 10,
+              maxBarThickness: 48
+            }]
+          },
+          options: {
+            responsive: true,
+            maintainAspectRatio: false,
+            scales: {
+              y: { beginAtZero: true, max: 100, ticks: { callback: (v) => `${v}%` } }
+            },
+            plugins: {
+              legend: { display: false },
+              tooltip: {
+                callbacks: {
+                  label: (ctx) => ` 달성률: ${ctx.raw}%`
+                }
+              }
+            }
+          }
+        });
+      }
+
+      // Modals
+      function openEditModal(day, id) {
+        const item = (state.schedule[day] || []).find((it) => it.id === id);
+        if (!item) return;
+        document.getElementById('editId').value = item.id;
+        document.getElementById('editDay').value = day;
+        document.getElementById('editTitle').value = item.title;
+        document.getElementById('editStart').value = item.start;
+        document.getElementById('editEnd').value = item.end;
+        document.getElementById('editCategory').value = item.category;
+        document.getElementById('editNote').value = item.note || '';
+        const modal = document.getElementById('editModal');
+        modal.classList.remove('hidden');
+        modal.classList.add('flex');
+      }
+
+      function closeEditModal() {
+        const modal = document.getElementById('editModal');
+        modal.classList.add('hidden');
+        modal.classList.remove('flex');
+      }
+
+      function openResetModal() {
+        const modal = document.getElementById('resetModal');
+        modal.classList.remove('hidden');
+        modal.classList.add('flex');
+      }
+
+      function closeResetModal() {
+        const modal = document.getElementById('resetModal');
+        modal.classList.add('hidden');
+        modal.classList.remove('flex');
+      }
+
+      function openPinModal() {
+        document.getElementById('pinInput').value = '';
+        document.getElementById('pinError').classList.add('hidden');
+        document.getElementById('sbLoginError').classList.add('hidden');
+        const m = document.getElementById('pinModal');
+        m.classList.remove('hidden');
+        m.classList.add('flex');
+        setTimeout(() => document.getElementById('parentEmailInput').focus(), 60);
+      }
+
+      function closePinModal() {
+        const m = document.getElementById('pinModal');
+        m.classList.add('hidden');
+        m.classList.remove('flex');
+      }
+
+      function openChangePinModal() {
+        document.getElementById('newPinInput').value = '';
+        document.getElementById('changePinError').classList.add('hidden');
+        const m = document.getElementById('changePinModal');
+        m.classList.remove('hidden');
+        m.classList.add('flex');
+        setTimeout(() => document.getElementById('newPinInput').focus(), 60);
+      }
+
+      function closeChangePinModal() {
+        const m = document.getElementById('changePinModal');
+        m.classList.add('hidden');
+        m.classList.remove('flex');
+      }
+
+      function openHwEditModal(id) {
+        const hw = getHwForDate(state.selectedDate).find((h) => h.id === id);
+        if (!hw) return;
+        document.getElementById('hwEditId').value = hw.id;
+        document.getElementById('hwEditDate').value = state.selectedDate;
+        document.getElementById('hwEditSubject').value = hw.subject;
+        document.getElementById('hwEditTitle').value = hw.title;
+        document.getElementById('hwEditNote').value = hw.note || '';
+        const m = document.getElementById('hwEditModal');
+        m.classList.remove('hidden');
+        m.classList.add('flex');
+      }
+
+      function closeHwEditModal() {
+        const m = document.getElementById('hwEditModal');
+        m.classList.add('hidden');
+        m.classList.remove('flex');
+      }
+
+      const CHAT_QUICK_KID = ['숙제 끝냈어요!', '곧 갈게요!', '간식 먹고 싶어요', '칭찬해 주세요 ★'];
+      const CHAT_QUICK_PARENT = ['오늘도 멋져! 최고야', '조금만 더 힘내자!', '숙제 확인했어!', '집에 오면 간식 줄게'];
+
+      function formatChatTime(iso) {
+        try {
+          const d = new Date(iso);
+          if (isNaN(d.getTime())) return '';
+          const h = d.getHours();
+          const m = String(d.getMinutes()).padStart(2, '0');
+          const ampm = h < 12 ? '오전' : '오후';
+          const h12 = h % 12 === 0 ? 12 : h % 12;
+          return `${ampm} ${h12}:${m}`;
+        } catch (e) {
+          return '';
+        }
+      }
+
+      async function sbInsertChatMessage(msg) {
+        if (!sb || !chatDbReady) return;
+        try {
+          const { error } = await sb.from('family_messages').insert({
+            id: msg.id,
+            sender: msg.sender,
+            sender_name: msg.sender_name,
+            body: msg.body,
+            created_at: msg.created_at
+          });
+          if (error) showToast('채팅 DB 저장 실패 (SQL 실행 여부 확인)');
+        } catch (e) {}
+      }
+
+      async function sbDeleteChatMessage(id) {
+        if (!sb || !chatDbReady || !sbUser) return;
+        try {
+          await sb.from('family_messages').delete().eq('id', id);
+        } catch (e) {}
+      }
+
+      function sendChatMessage(text) {
+        const body = (text || '').trim();
+        if (!body) return;
+        const prof = getActiveSenderProfile();
+        const msg = {
+          id: `msg-${Date.now()}-${Math.random().toString(36).slice(2, 6)}`,
+          sender: prof.sender,
+          sender_name: prof.name,
+          body,
+          created_at: new Date().toISOString()
+        };
+        if (!Array.isArray(state.messages)) state.messages = [];
+        state.messages.push(msg);
+        saveState();
+        renderChat();
+        sbInsertChatMessage(msg);
+      }
+
+      function renderChat() {
+        const container = document.getElementById('chatMessages');
+        const quickBox = document.getElementById('chatQuickChips');
+        const roleDesc = document.getElementById('chatRoleDesc');
+        const syncBadge = document.getElementById('chatSyncBadge');
+        if (!container || !quickBox) return;
+
+        const parent = isParentMode();
+        const activeProf = getActiveSenderProfile();
+        if (roleDesc) {
+          roleDesc.innerHTML = parent
+            ? `현재 <strong>${activeProf.emoji} ${activeProf.name}</strong>로 응원 메시지를 보내고 있어요.`
+            : '현재 <strong>👦 하준(자녀 모드)</strong>으로 메시지를 보내고 있어요.';
+        }
+        const localToggle = document.getElementById('chatLocalParentToggle');
+        if (localToggle) {
+          const showLocalToggle = parent && (!sbUser || !PARENT_PROFILES[(sbUser.email || '').toLowerCase()]);
+          localToggle.classList.toggle('hidden', !showLocalToggle);
+          localToggle.querySelectorAll('[data-local-role]').forEach((btn) => {
+            const isSel = btn.dataset.localRole === localParentRole;
+            btn.className = isSel
+              ? (localParentRole === 'mom' ? 'px-2.5 py-1 rounded-full bg-rose-500 text-white transition' : 'px-2.5 py-1 rounded-full bg-indigo-600 text-white transition')
+              : 'px-2.5 py-1 rounded-full text-slate-500 hover:bg-slate-100 transition';
+          });
+        }
+        const pill = document.getElementById('chatMsgCountPill');
+        if (pill) {
+          const totalMsgs = (state.messages || []).length;
+          if (floatingChatOpen) lastSeenMsgCount = totalMsgs;
+          const unread = Math.max(0, totalMsgs - lastSeenMsgCount);
+          pill.textContent = unread > 99 ? '99+' : String(unread);
+          pill.classList.toggle('hidden', unread === 0 || floatingChatOpen);
+        }
+        if (syncBadge) {
+          syncBadge.textContent = chatDbReady ? '실시간' : '로컬';
+          syncBadge.className = chatDbReady
+            ? 'text-[11px] font-bold px-2.5 py-1 rounded-full bg-emerald-100 text-emerald-800 border border-emerald-200 shrink-0'
+            : 'text-[11px] font-bold px-2.5 py-1 rounded-full bg-white border border-slate-200 text-slate-500 shrink-0';
+        }
+
+        const chips = parent ? CHAT_QUICK_PARENT : CHAT_QUICK_KID;
+        quickBox.innerHTML = chips.map((txt) => `
+          <button type="button" data-quick-msg="${escapeHtml(txt)}"
+            class="shrink-0 text-xs font-bold px-3 py-1.5 rounded-full bg-slate-100 hover:bg-blue-100 text-slate-700 hover:text-blue-900 transition">
+            ${escapeHtml(txt)}
+          </button>
+        `).join('');
+        quickBox.querySelectorAll('[data-quick-msg]').forEach((btn) => {
+          btn.addEventListener('click', () => sendChatMessage(btn.dataset.quickMsg));
+        });
+
+        const msgs = state.messages || [];
+        const myRole = activeProf.sender;
+        if (msgs.length === 0) {
+          container.innerHTML = `<p class="text-center text-xs text-slate-400 py-10">첫 응원 메시지를 보내 보세요!</p>`;
+          return;
+        }
+        container.innerHTML = msgs.map((m) => {
+          const st = ROLE_STYLES[m.sender] || ROLE_STYLES.parent;
+          const isMine = m.sender === myRole;
+          const displayName = m.sender_name || st.name;
+          const bubbleCls = isMine ? st.bubbleMine : st.bubbleOther;
+          return `
+            <div class="flex items-start gap-2 ${isMine ? 'flex-row-reverse' : 'flex-row'}">
+              <div class="w-8 h-8 rounded-full flex items-center justify-center text-xs font-extrabold shrink-0 shadow-xs ${st.avatarCls}">
+                ${escapeHtml(st.initial)}
+              </div>
+              <div class="flex flex-col ${isMine ? 'items-end' : 'items-start'} max-w-[78%]">
+                <div class="flex items-center gap-1.5 mb-1 px-1">
+                  <span class="text-[11px] font-extrabold text-slate-600">${escapeHtml(st.emoji)} ${escapeHtml(displayName)}</span>
+                  <span class="text-[10px] text-slate-400">${formatChatTime(m.created_at)}</span>
+                </div>
+                <div class="flex items-end gap-1.5">
+                  ${parent ? `<button type="button" data-msg-del="${escapeHtml(m.id)}" title="메시지 삭제" class="text-[10px] text-slate-300 hover:text-rose-500 px-1 ${isMine ? 'order-first' : 'order-last'}">삭제</button>` : ''}
+                  <div class="rounded-2xl px-3.5 py-2.5 text-sm leading-relaxed shadow-xs break-words ${bubbleCls}">
+                    ${escapeHtml(m.body)}
+                  </div>
+                </div>
+              </div>
+            </div>
+          `;
+        }).join('');
+
+        container.querySelectorAll('[data-msg-del]').forEach((btn) => {
+          btn.addEventListener('click', () => {
+            const id = btn.dataset.msgDel;
+            state.messages = (state.messages || []).filter((m) => m.id !== id);
+            saveState();
+            renderChat();
+            sbDeleteChatMessage(id);
+          });
+        });
+
+        container.scrollTop = container.scrollHeight;
+      }
+
+      function renderAll() {
+        renderModeUI();
+        renderTabs();
+        renderKPIs();
+        renderDaySelector();
+        renderCategoryFilters();
+        renderHomeworks();
+        renderChecklist();
+        if (state.activeTab === 'weekly') renderWeeklyTable();
+        if (state.activeTab === 'circle') renderCircleView();
+        if (state.activeTab === 'stats') renderStats();
+        renderChat();
+      }
+
+      function bindEvents() {
+        document.querySelectorAll('.tab-btn').forEach((btn) => {
+          btn.addEventListener('click', () => {
+            state.activeTab = btn.dataset.tab;
+            saveState();
+            renderAll();
+          });
+        });
+
+        document.getElementById('btnCompleteDay').addEventListener('click', () => {
+          const day = state.selectedDay;
+          (state.schedule[day] || []).forEach((it) => { state.checked[it.id] = true; });
+          state.customTasks[day] = (state.customTasks[day] || []).map((t) => ({ ...t, done: true }));
+          state.homeworks[state.selectedDate] = getHwForDate(state.selectedDate).map((h) => ({ ...h, done: true }));
+          saveState();
+          renderAll();
+          fireConfetti();
+          showToast(`${DAY_FULL[day]} 모든 일정을 완료했어요!`);
+        });
+
+        document.getElementById('btnClearDay').addEventListener('click', () => {
+          const day = state.selectedDay;
+          (state.schedule[day] || []).forEach((it) => { delete state.checked[it.id]; });
+          state.customTasks[day] = (state.customTasks[day] || []).map((t) => ({ ...t, done: false }));
+          state.homeworks[state.selectedDate] = getHwForDate(state.selectedDate).map((h) => ({ ...h, done: false }));
+          saveState();
+          renderAll();
+          showToast(`${DAY_FULL[day]} 체크를 초기화했어요.`);
+        });
+
+        document.getElementById('customTaskForm').addEventListener('submit', (e) => {
+          e.preventDefault();
+          const input = document.getElementById('customTaskInput');
+          const text = input.value.trim();
+          if (!text) return;
+          const day = state.selectedDay;
+          if (!state.customTasks[day]) state.customTasks[day] = [];
+          state.customTasks[day].push({ id: `c-${Date.now()}-${Math.random().toString(36).slice(2, 6)}`, text, done: false });
+          input.value = '';
+          saveState();
+          renderAll();
+          showToast('추가 할 일을 등록했어요!');
+        });
+
+        document.getElementById('btnPrint').addEventListener('click', () => window.print());
+
+        // Edit Modal events
+        document.getElementById('btnCloseEditModal').addEventListener('click', closeEditModal);
+        document.getElementById('btnCancelEdit').addEventListener('click', closeEditModal);
+        document.getElementById('editModal').addEventListener('click', (e) => {
+          if (e.target.id === 'editModal') closeEditModal();
+        });
+        document.getElementById('editForm').addEventListener('submit', (e) => {
+          e.preventDefault();
+          const id = document.getElementById('editId').value;
+          const day = document.getElementById('editDay').value;
+          const title = document.getElementById('editTitle').value.trim();
+          const start = document.getElementById('editStart').value;
+          const end = document.getElementById('editEnd').value;
+          const category = document.getElementById('editCategory').value;
+          const note = document.getElementById('editNote').value.trim();
+          if (!title || toMinutes(end) <= toMinutes(start)) {
+            showToast('종료 시간은 시작 시간보다 늦어야 해요.');
+            return;
+          }
+          let updatedSched = null;
+          state.schedule[day] = (state.schedule[day] || []).map((it) => {
+            if (it.id === id) { updatedSched = { ...it, title, start, end, category, note }; return updatedSched; }
+            return it;
+          });
+          saveState();
+          if (updatedSched) sbUpsertScheduleItem(day, updatedSched);
+          closeEditModal();
+          renderAll();
+          showToast('일정을 수정했어요!');
+        });
+
+        // Reset Modal events
+        document.getElementById('btnToggleMode').addEventListener('click', async () => {
+          if (isParentMode()) {
+            state.mode = 'kid';
+            if (sb && sbUser) {
+              try { await sb.auth.signOut(); } catch (e) {}
+              sbUser = null;
+            }
+            saveState();
+            renderAll();
+            showToast('자녀 모드로 잠갔어요. (체크 전용)');
+          } else {
+            openPinModal();
+          }
+        });
+
+        document.getElementById('btnSeedDb').addEventListener('click', sbSeedAllSchedules);
+
+        // Auth modal tab switching
+        const authTabSb = document.getElementById('authTabSupabase');
+        const authTabPin = document.getElementById('authTabPin');
+        const sbForm = document.getElementById('supabaseLoginForm');
+        const pinFormEl = document.getElementById('pinForm');
+        authTabSb.addEventListener('click', () => {
+          authTabSb.className = 'flex-1 text-xs font-bold py-1.5 rounded-lg bg-white text-slate-900 shadow-xs transition';
+          authTabPin.className = 'flex-1 text-xs font-bold py-1.5 rounded-lg text-slate-500 hover:text-slate-800 transition';
+          sbForm.classList.remove('hidden');
+          pinFormEl.classList.add('hidden');
+        });
+        authTabPin.addEventListener('click', () => {
+          authTabPin.className = 'flex-1 text-xs font-bold py-1.5 rounded-lg bg-white text-slate-900 shadow-xs transition';
+          authTabSb.className = 'flex-1 text-xs font-bold py-1.5 rounded-lg text-slate-500 hover:text-slate-800 transition';
+          pinFormEl.classList.remove('hidden');
+          sbForm.classList.add('hidden');
+        });
+        document.getElementById('btnCancelSbLogin').addEventListener('click', closePinModal);
+        sbForm.addEventListener('submit', async (e) => {
+          e.preventDefault();
+          const errEl = document.getElementById('sbLoginError');
+          errEl.classList.add('hidden');
+          if (!sb) {
+            errEl.textContent = 'Supabase SDK가 로드되지 않았어요.';
+            errEl.classList.remove('hidden');
+            return;
+          }
+          const email = document.getElementById('parentEmailInput').value.trim();
+          const password = document.getElementById('parentPasswordInput').value;
+          const btn = document.getElementById('btnSubmitSbLogin');
+          btn.disabled = true;
+          btn.textContent = '로그인 중…';
+          try {
+            const { data, error } = await sb.auth.signInWithPassword({ email, password });
+            if (error || !data.user) {
+              errEl.textContent = error ? error.message : '이메일 또는 비밀번호를 확인하세요.';
+              errEl.classList.remove('hidden');
+            } else {
+              sbUser = data.user;
+              state.mode = 'parent';
+              saveState();
+              closePinModal();
+              await sbSyncPull();
+              showToast('부모 계정으로 로그인했어요! (실시간 동기화 중)');
+            }
+          } catch (err) {
+            errEl.textContent = '네트워크 오류로 로그인하지 못했어요.';
+            errEl.classList.remove('hidden');
+          } finally {
+            btn.disabled = false;
+            btn.textContent = '로그인';
+          }
+        });
+
+        // PIN Modal events
+        document.getElementById('btnClosePinModal').addEventListener('click', closePinModal);
+        document.getElementById('btnCancelPin').addEventListener('click', closePinModal);
+        document.getElementById('pinModal').addEventListener('click', (e) => {
+          if (e.target.id === 'pinModal') closePinModal();
+        });
+        document.getElementById('pinForm').addEventListener('submit', (e) => {
+          e.preventDefault();
+          const val = document.getElementById('pinInput').value.trim();
+          if (val === state.parentPin) {
+            state.mode = 'parent';
+            saveState();
+            closePinModal();
+            renderAll();
+            showToast('부모 모드가 열렸어요!');
+          } else {
+            document.getElementById('pinError').classList.remove('hidden');
+          }
+        });
+
+        // Change PIN Modal events
+        document.getElementById('btnOpenPinChange').addEventListener('click', openChangePinModal);
+        document.getElementById('btnCancelChangePin').addEventListener('click', closeChangePinModal);
+        document.getElementById('changePinModal').addEventListener('click', (e) => {
+          if (e.target.id === 'changePinModal') closeChangePinModal();
+        });
+        document.getElementById('changePinForm').addEventListener('submit', (e) => {
+          e.preventDefault();
+          const val = document.getElementById('newPinInput').value.trim();
+          if (!/^\d{4}$/.test(val)) {
+            document.getElementById('changePinError').classList.remove('hidden');
+            return;
+          }
+          state.parentPin = val;
+          saveState();
+          closeChangePinModal();
+          showToast('부모 PIN 번호를 변경했어요!');
+        });
+
+        // Daily Homework events
+        document.getElementById('hwDateInput').addEventListener('change', (e) => {
+          if (!e.target.value) return;
+          state.selectedDate = e.target.value;
+          syncDayFromDate(state.selectedDate);
+          saveState();
+          renderAll();
+        });
+        document.getElementById('btnHwPrevDay').addEventListener('click', () => {
+          state.selectedDate = shiftDate(state.selectedDate, -1);
+          syncDayFromDate(state.selectedDate);
+          saveState();
+          renderAll();
+        });
+        document.getElementById('btnHwNextDay').addEventListener('click', () => {
+          state.selectedDate = shiftDate(state.selectedDate, 1);
+          syncDayFromDate(state.selectedDate);
+          saveState();
+          renderAll();
+        });
+        document.getElementById('hwAddForm').addEventListener('submit', (e) => {
+          e.preventDefault();
+          if (!isParentMode()) return;
+          const subject = document.getElementById('hwSubjectInput').value;
+          const title = document.getElementById('hwTitleInput').value.trim();
+          const note = document.getElementById('hwNoteInput').value.trim();
+          if (!title) return;
+          if (!state.homeworks[state.selectedDate]) state.homeworks[state.selectedDate] = [];
+          const newHw = {
+            id: `hw-${Date.now()}-${Math.random().toString(36).slice(2, 6)}`,
+            subject,
+            title,
+            note,
+            done: false
+          };
+          state.homeworks[state.selectedDate].push(newHw);
+          sbInsertHomework(state.selectedDate, newHw);
+          document.getElementById('hwTitleInput').value = '';
+          document.getElementById('hwNoteInput').value = '';
+          saveState();
+          renderAll();
+          showToast('숙제를 등록했어요!');
+        });
+
+        // Homework Edit Modal events
+        document.getElementById('btnCloseHwEditModal').addEventListener('click', closeHwEditModal);
+        document.getElementById('btnCancelHwEdit').addEventListener('click', closeHwEditModal);
+        document.getElementById('hwEditModal').addEventListener('click', (e) => {
+          if (e.target.id === 'hwEditModal') closeHwEditModal();
+        });
+        document.getElementById('hwEditForm').addEventListener('submit', (e) => {
+          e.preventDefault();
+          if (!isParentMode()) return;
+          const id = document.getElementById('hwEditId').value;
+          const newDate = document.getElementById('hwEditDate').value;
+          const subject = document.getElementById('hwEditSubject').value;
+          const title = document.getElementById('hwEditTitle').value.trim();
+          const note = document.getElementById('hwEditNote').value.trim();
+          if (!title || !newDate) return;
+          const oldList = getHwForDate(state.selectedDate);
+          const existing = oldList.find((h) => h.id === id);
+          if (!existing) { closeHwEditModal(); return; }
+          const updated = { ...existing, subject, title, note };
+          if (newDate === state.selectedDate) {
+            state.homeworks[state.selectedDate] = oldList.map((h) => h.id === id ? updated : h);
+          } else {
+            state.homeworks[state.selectedDate] = oldList.filter((h) => h.id !== id);
+            if (!state.homeworks[newDate]) state.homeworks[newDate] = [];
+            state.homeworks[newDate].push(updated);
+            state.selectedDate = newDate;
+            syncDayFromDate(newDate);
+          }
+          saveState();
+          sbUpdateHomeworkFull(newDate, updated);
+          closeHwEditModal();
+          renderAll();
+          showToast('숙제를 수정했어요!');
+        });
+
+        const btnToggleChat = document.getElementById('btnToggleFloatingChat');
+        const btnCloseChat = document.getElementById('btnCloseFloatingChat');
+        const chatPanel = document.getElementById('floatingChatPanel');
+        function setFloatingChat(open) {
+          floatingChatOpen = !!open;
+          chatPanel.classList.toggle('hidden', !floatingChatOpen);
+          if (floatingChatOpen) {
+            lastSeenMsgCount = (state.messages || []).length;
+            renderChat();
+            setTimeout(() => {
+              const inp = document.getElementById('chatInput');
+              if (inp) inp.focus();
+            }, 60);
+          } else {
+            renderChat();
+          }
+        }
+        btnToggleChat.addEventListener('click', () => setFloatingChat(!floatingChatOpen));
+        btnCloseChat.addEventListener('click', () => setFloatingChat(false));
+
+        document.getElementById('chatForm').addEventListener('submit', (e) => {
+          e.preventDefault();
+          const input = document.getElementById('chatInput');
+          sendChatMessage(input.value);
+          input.value = '';
+          input.focus();
+        });
+
+        document.querySelectorAll('[data-local-role]').forEach((btn) => {
+          btn.addEventListener('click', () => {
+            localParentRole = btn.dataset.localRole === 'dad' ? 'dad' : 'mom';
+            renderAll();
+          });
+        });
+
+        document.getElementById('btnOpenResetModal').addEventListener('click', openResetModal);
+        document.getElementById('btnCancelReset').addEventListener('click', closeResetModal);
+        document.getElementById('resetModal').addEventListener('click', (e) => {
+          if (e.target.id === 'resetModal') closeResetModal();
+        });
+        document.getElementById('btnResetChecksOnly').addEventListener('click', () => {
+          state.checked = {};
+          DAYS.forEach((d) => {
+            state.customTasks[d] = (state.customTasks[d] || []).map((t) => ({ ...t, done: false }));
+          });
+          Object.keys(state.homeworks).forEach((dt) => {
+            state.homeworks[dt] = (state.homeworks[dt] || []).map((h) => ({ ...h, done: false }));
+          });
+          saveState();
+          closeResetModal();
+          renderAll();
+          showToast('모든 체크 기록을 초기화했어요.');
+        });
+        document.getElementById('btnResetAllDefaults').addEventListener('click', () => {
+          state = defaultState();
+          saveState();
+          closeResetModal();
+          renderAll();
+          showToast('기본 생활계획표로 되돌렸어요.');
+        });
+      }
+
+      bindEvents();
+      renderAll();
+      lastSeenMsgCount = (state.messages || []).length;
+      sbInit();
+      try {
+        const modeParam = new URLSearchParams(window.location.search).get('mode');
+        if (modeParam === 'parent') openPinModal();
+      } catch (e) {}
+    })();
+  </script>
+  <script>
+    (function () {
+      'use strict';
+      // 1) Register Service Worker for PWA installability & push notifications
+      if ('serviceWorker' in navigator) {
+        window.addEventListener('load', () => {
+          navigator.serviceWorker.register('./sw.js').catch(() => {});
+        });
+      }
+
+      // 2) Paste your public VAPID key here after generating with `npx web-push generate-vapid-keys`
+      const VAPID_PUBLIC_KEY = '';
+      const SUPABASE_URL_PWA = 'https://mjwcbzbpubbfsxlieksx.supabase.co';
+      const SUPABASE_KEY_PWA = 'sb_publishable_KUzQaIzGACOBjwS1_WS51Q_NFg8KH5a';
+
+      function urlBase64ToUint8Array(base64String) {
+        const padding = '='.repeat((4 - (base64String.length % 4)) % 4);
+        const base64 = (base64String + padding).replace(/-/g, '+').replace(/_/g, '/');
+        const rawData = atob(base64);
+        const out = new Uint8Array(rawData.length);
+        for (let i = 0; i < rawData.length; ++i) out[i] = rawData.charCodeAt(i);
+        return out;
+      }
+
+      const btn = document.getElementById('btnEnablePush');
+      const label = document.getElementById('btnEnablePushLabel');
+      if (!btn || !label) return;
+
+      function refreshPushBtn() {
+        if (!('Notification' in window)) {
+          label.textContent = '알림 미지원';
+          return;
+        }
+        if (Notification.permission === 'granted') label.textContent = '🔔 알림 ON';
+        else if (Notification.permission === 'denied') label.textContent = '🔕 차단됨';
+        else label.textContent = '🔔 알림 켜기';
+      }
+      refreshPushBtn();
+
+      btn.addEventListener('click', async () => {
+        if (!('Notification' in window)) return;
+        const perm = await Notification.requestPermission();
+        refreshPushBtn();
+        if (perm !== 'granted') return;
+
+        // Show an immediate test notification via Service Worker (or browser Notification)
+        try {
+          const reg = await navigator.serviceWorker.ready;
+          reg.showNotification('하준 겨울방학 알림 설정 완료!', {
+            body: '이제 응원 채팅과 숙제 소식을 받아볼 수 있어요 😊',
+            icon: './icon-192.png'
+          });
+          if (VAPID_PUBLIC_KEY && window.supabase) {
+            const sub = await reg.pushManager.subscribe({
+              userVisibleOnly: true,
+              applicationServerKey: urlBase64ToUint8Array(VAPID_PUBLIC_KEY)
+            });
+            const sbPwa = window.supabase.createClient(SUPABASE_URL_PWA, SUPABASE_KEY_PWA);
+            const subJson = sub.toJSON();
+            const roleBadge = (document.getElementById('modeBadge')?.textContent || '');
+            const role = roleBadge.includes('엄마') ? 'mom' : roleBadge.includes('아빠') ? 'dad' : 'kid';
+            await sbPwa.from('push_subscriptions').upsert({
+              endpoint: subJson.endpoint,
+              role,
+              p256dh: subJson.keys.p256dh,
+              auth: subJson.keys.auth,
+              updated_at: new Date().toISOString()
+            });
+          }
+        } catch (e) {}
+      });
+    })();
+  </script>
+</body>
+</html>
