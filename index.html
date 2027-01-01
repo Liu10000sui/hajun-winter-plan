@@ -694,8 +694,30 @@
         label.textContent = text;
       }
 
+      async function sbPullMessagesOnly() {
+        if (!sb) return false;
+        try {
+          const msgRes = await sb.from('family_messages').select('*').order('created_at', { ascending: true }).limit(200);
+          if (!msgRes.error && Array.isArray(msgRes.data)) {
+            chatDbReady = true;
+            state.messages = msgRes.data;
+            saveState();
+            renderChat();
+            return true;
+          } else if (msgRes.error) {
+            chatDbReady = false;
+            console.warn('family_messages read error:', msgRes.error.message);
+          }
+        } catch (e) {
+          console.warn('family_messages fetch failed:', e);
+        }
+        return false;
+      }
+
       async function sbSyncPull() {
         if (!sb) { setSyncStatus(false, '로컬 모드 (SDK 없음)'); return; }
+        // Always pull chat messages independently first!
+        await sbPullMessagesOnly();
         try {
           const [schedRes, hwRes, compRes] = await Promise.all([
             sb.from('schedules').select('*'),
@@ -703,7 +725,7 @@
             sb.from('completions').select('*')
           ]);
           if (schedRes.error || hwRes.error || compRes.error) {
-            setSyncStatus(false, 'DB 테이블 설정 대기 (로컬 저장)');
+            setSyncStatus(chatDbReady, chatDbReady ? '채팅 실시간 연결 (시간표 테이블 확인)' : 'DB 테이블 설정 대기 (로컬 저장)');
             return;
           }
           // Hydrate schedules if DB has rows
@@ -748,13 +770,7 @@
             });
             state.checked = compMap;
           }
-          try {
-            const msgRes = await sb.from('family_messages').select('*').order('created_at', { ascending: true }).limit(200);
-            if (!msgRes.error && Array.isArray(msgRes.data)) {
-              state.messages = msgRes.data;
-              chatDbReady = true;
-            }
-          } catch (e) {}
+          // family_messages already synced above
           saveState();
           const profLabel = sbUser ? ((PARENT_PROFILES[(sbUser.email || '').toLowerCase()] ? PARENT_PROFILES[(sbUser.email || '').toLowerCase()].emoji + ' ' + PARENT_PROFILES[(sbUser.email || '').toLowerCase()].name : sbUser.email.split('@')[0])) : '';
           setSyncStatus(true, sbUser ? `실시간 연결 · ${profLabel}` : 'DB 연결됨 · 실시간 동기화');
@@ -850,7 +866,7 @@
             .on('postgres_changes', { event: '*', schema: 'public', table: 'daily_homeworks' }, () => sbSyncPull())
             .on('postgres_changes', { event: '*', schema: 'public', table: 'completions' }, () => sbSyncPull())
             .on('postgres_changes', { event: '*', schema: 'public', table: 'schedules' }, () => sbSyncPull())
-            .on('postgres_changes', { event: '*', schema: 'public', table: 'family_messages' }, () => sbSyncPull())
+            .on('postgres_changes', { event: '*', schema: 'public', table: 'family_messages' }, () => sbPullMessagesOnly())
             .subscribe();
         } catch (e) {}
       }
@@ -2035,7 +2051,7 @@
       }
 
       async function sbInsertChatMessage(msg) {
-        if (!sb || !chatDbReady) return;
+        if (!sb) return;
         try {
           const { error } = await sb.from('family_messages').insert({
             id: msg.id,
@@ -2044,8 +2060,15 @@
             body: msg.body,
             created_at: msg.created_at
           });
-          if (error) showToast('채팅 DB 저장 실패 (SQL 실행 여부 확인)');
-        } catch (e) {}
+          if (error) {
+            showToast('채팅 DB 저장 실패: ' + (error.message || '권한/테이블 확인'));
+          } else {
+            chatDbReady = true;
+            await sbPullMessagesOnly();
+          }
+        } catch (e) {
+          showToast('네트워크 오류로 채팅을 DB에 보내지 못했어요.');
+        }
       }
 
       async function sbDeleteChatMessage(id) {
@@ -2453,12 +2476,18 @@
         const btnToggleChat = document.getElementById('btnToggleFloatingChat');
         const btnCloseChat = document.getElementById('btnCloseFloatingChat');
         const chatPanel = document.getElementById('floatingChatPanel');
+        let chatPollTimer = null;
         function setFloatingChat(open) {
           floatingChatOpen = !!open;
           chatPanel.classList.toggle('hidden', !floatingChatOpen);
+          if (chatPollTimer) { clearInterval(chatPollTimer); chatPollTimer = null; }
           if (floatingChatOpen) {
             lastSeenMsgCount = (state.messages || []).length;
             renderChat();
+            sbPullMessagesOnly();
+            chatPollTimer = setInterval(() => {
+              if (floatingChatOpen) sbPullMessagesOnly();
+            }, 4000);
             setTimeout(() => {
               const inp = document.getElementById('chatInput');
               if (inp) inp.focus();
