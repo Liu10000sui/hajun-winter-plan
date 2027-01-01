@@ -3,7 +3,7 @@
 <head>
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0" />
-  <title>인하준의 3학년 겨울방학 생활계획표</title>
+  <title>하준이의 3학년 겨울방학 생활계획표</title>
   <meta name="theme-color" content="#1e3a8a" />
   <meta name="apple-mobile-web-app-capable" content="yes" />
   <meta name="apple-mobile-web-app-status-bar-style" content="default" />
@@ -101,9 +101,9 @@
             <svg class="w-3.5 h-3.5" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2"><path d="M12 2v20M2 12h20M4.93 4.93l14.14 14.14M19.07 4.93L4.93 19.07"/></svg>
             <span>2026 겨울방학 · 평일(월~금)</span>
           </div>
-          <h1 class="text-2xl sm:text-3xl font-extrabold tracking-tight">인하준의 3학년 겨울방학 생활계획표</h1>
+          <h1 class="text-2xl sm:text-3xl font-extrabold tracking-tight">하준이의 3학년 겨울방학 생활계획표</h1>
           <p class="mt-1.5 text-sm sm:text-base text-sky-100/90">
-            학원 시간표(원본 스프레드시트)에 기상·식사·구몬·자율학습·취침 일과를 더한 나만의 체크리스트
+            멋지고 ✌️퍼펙트한 4학년이 되기위한 하준이의 ♾️체크리스트
           </p>
         </div>
         <div class="no-print flex flex-col items-start sm:items-end gap-2 shrink-0">
@@ -372,7 +372,7 @@
       <div class="grid grid-cols-1 lg:grid-cols-2 gap-5 mb-5">
         <div class="bg-white rounded-3xl p-5 sm:p-6 border border-slate-200/80 shadow-sm print-shadow-none">
           <h2 class="text-base font-extrabold text-slate-900 mb-1">카테고리별 주간 시간 비중</h2>
-          <p class="text-xs text-slate-500 mb-4">월~금 08:00 ~ 21:30 (총 67.5시간) 기준</p>
+          <p class="text-xs text-slate-500 mb-4">월~금 08:00 ~ 22:00 (총 70시간) 기준</p>
           <div class="relative h-72">
             <canvas id="chartCategory"></canvas>
           </div>
@@ -643,7 +643,7 @@
     (function () {
       'use strict';
 
-      const STORAGE_KEY = 'hajun_winter_2026_plan_v4';
+      const STORAGE_KEY = 'hajun_winter_2026_plan_v7';
       const SUPABASE_URL = 'https://mjwcbzbpubbfsxlieksx.supabase.co';
       const SUPABASE_KEY = 'sb_publishable_KUzQaIzGACOBjwS1_WS51Q_NFg8KH5a';
       const PARENT_PROFILES = {
@@ -970,9 +970,9 @@
         const evening = (day) => [
           { id: `${day}-e1`, start: '18:00', end: '18:30', title: '귀가 · 손발 씻기', category: 'routine', note: '오늘도 열심히 해냈어요!' },
           { id: `${day}-e2`, start: '18:30', end: '19:20', title: '저녁 식사', category: 'meal', note: '가족과 함께 맛있는 저녁 시간' },
-          { id: `${day}-e3`, start: '19:20', end: '20:30', title: '자유시간 (놀이·휴식)', category: 'free', note: '하고 싶은 놀이·취미·가족 보드게임 등' },
-          { id: `${day}-e4`, start: '20:30', end: '21:00', title: '독서 · 일기 · 내일 준비', category: 'free', note: '책 읽기, 간단한 방학 일기, 다음 날 가방 챙기기' },
-          { id: `${day}-e5`, start: '21:00', end: '21:30', title: '취침 준비 · 취침', category: 'routine', note: '양치 후 포근하게 푹 자요.' }
+          { id: `${day}-e3`, start: '19:20', end: '21:00', title: '숙제', category: 'study', note: '오늘의 숙제 미션 · 복습 집중!' },
+          { id: `${day}-e4`, start: '21:00', end: '21:30', title: '샤워 및 자유시간', category: 'free', note: '깨끗하게 씻고 가벼운 휴식!' },
+          { id: `${day}-e5`, start: '21:30', end: '22:00', title: '취침준비 · 취침', category: 'routine', note: '양치하고 내일 준비 후 푹 자요.' }
         ];
 
         return {
@@ -1027,10 +1027,10 @@
             { id: '금-8', start: '17:00', end: '18:00', title: '피아노', category: 'academy', note: '원본 시간표 · 악보 챙기기', isOriginal: true },
             { id: '금-9', start: '18:00', end: '18:15', title: '귀가 · 손발 씻기', category: 'routine', note: '구몬 선생님 오시기 전 정리' },
             { id: '금-10', start: '18:15', end: '18:50', title: '구몬', category: 'study', note: '금요일 6시 15분 구몬', isStudyTrack: true },
-            { id: '금-11', start: '18:50', end: '19:30', title: '저녁 식사', category: 'meal', note: '가족과 함께 맛있는 저녁 시간' },
-            { id: '금-12', start: '19:30', end: '20:30', title: '자유시간 (놀이·휴식)', category: 'free', note: '하고 싶은 놀이·취미·가족 보드게임 등' },
-            { id: '금-13', start: '20:30', end: '21:00', title: '독서 · 일기 · 내일 준비', category: 'free', note: '책 읽기, 간단한 방학 일기' },
-            { id: '금-14', start: '21:00', end: '21:30', title: '취침 준비 · 취침', category: 'routine', note: '양치 후 포근하게 푹 자요.' }
+            { id: '금-11', start: '18:50', end: '19:20', title: '저녁 식사', category: 'meal', note: '가족과 함께 맛있는 저녁 시간' },
+            { id: '금-12', start: '19:20', end: '21:00', title: '숙제', category: 'study', note: '오늘의 숙제 미션 · 복습 집중!' },
+            { id: '금-13', start: '21:00', end: '21:30', title: '샤워 및 자유시간', category: 'free', note: '깨끗하게 씻고 가벼운 휴식!' },
+            { id: '금-14', start: '21:30', end: '22:00', title: '취침준비 · 취침', category: 'routine', note: '양치하고 주말/내일 준비 후 푹 자요.' }
           ]
         };
       }
@@ -1215,8 +1215,8 @@
         const hwSub = document.getElementById('hwSubDesc');
         if (hwSub) {
           hwSub.textContent = parent
-            ? '날짜별로 숙제를 등록·수정·삭제할 수 있습니다. 마치면 자녀 모드로 잠가 두세요.'
-            : '부모님이 등록한 오늘의 숙제를 완료하고 체크해 별을 모아 보세요! (수정 불가)';
+            ? '날짜별로 숙제를 등록·수정·삭제할 수 있습니다. (숙제 완료 시 ★ +2 적립)'
+            : '오늘의 숙제 미션을 완료하면 별 ★ 2개가 적립돼요! (수정 불가)';
         }
       }
 
@@ -1281,6 +1281,7 @@
               <div class="flex-1 min-w-0 cursor-pointer" data-hw-toggle="${escapeHtml(hw.id)}">
                 <div class="flex flex-wrap items-center gap-1.5 mb-0.5">
                   <span class="text-[11px] font-bold px-2 py-0.5 rounded-full ${pillCls}">${escapeHtml(hw.subject)}</span>
+                  <span class="text-[11px] font-extrabold px-2 py-0.5 rounded-full bg-amber-100 text-amber-700">★ +2</span>
                   <span class="text-sm font-extrabold ${hw.done ? 'line-through text-slate-400' : 'text-slate-900'}">${escapeHtml(hw.title)}</span>
                 </div>
                 ${hw.note ? `<p class="text-xs ${hw.done ? 'text-slate-400' : 'text-slate-500'}">${escapeHtml(hw.note)}</p>` : ''}
@@ -1314,6 +1315,8 @@
             if (getDayStats(state.selectedDay).rate === 100 && before < 100) {
               fireConfetti();
               showToast('오늘의 숙제와 일정 100% 완료! 최고예요!');
+            } else if (nextHwDone) {
+              showToast('숙제 미션 완료! 별 ★ 2개 적립!');
             }
           });
         });
@@ -1361,16 +1364,22 @@
 
         DAYS.forEach((d) => {
           const s = getDayStats(d);
-          totalStars += s.done;
+          const schedDone = (state.schedule[d] || []).filter((it) => state.checked[it.id]).length;
+          const customDone = (state.customTasks[d] || []).filter((t) => t.done).length;
+          totalStars += (schedDone + customDone); // 일정/추가할일 +1★
           if (s.total > 0 && s.rate === 100) perfectDays += 1;
           (state.schedule[d] || []).forEach((it) => {
             if (it.category === 'academy') academyMins += durationMinutes(it);
             if (it.category === 'study') studyMins += durationMinutes(it);
           });
         });
+        Object.keys(state.homeworks || {}).forEach((dt) => {
+          const hwDone = (state.homeworks[dt] || []).filter((h) => h.done).length;
+          totalStars += hwDone * 2; // 숙제 미션 +2★
+        });
 
         document.getElementById('kpiStars').textContent = `${totalStars}`;
-        document.getElementById('kpiPerfectDays').textContent = `100% 완료한 날: ${perfectDays}일`;
+        document.getElementById('kpiPerfectDays').textContent = `일정 +1★ · 숙제 +2★ (100% ${perfectDays}일)`;
         document.getElementById('kpiAcademyHours').textContent = formatHoursDecimal(academyMins);
         document.getElementById('kpiStudyHours').textContent = `구몬·자율학습 주 ${formatHoursDecimal(studyMins)}시간 별도`;
       }
@@ -1491,6 +1500,7 @@
                     </span>
                     <span class="text-[11px] font-bold px-2 py-0.5 rounded-full ${cat.badge}">${cat.label}</span>
                     <span class="text-[11px] font-medium text-slate-400">${dur}</span>
+                    <span class="text-[10px] font-extrabold px-1.5 py-0.5 rounded-full bg-amber-50 text-amber-600 border border-amber-200/70">★ +1</span>
                   </div>
                   <div class="text-sm sm:text-base font-extrabold ${done ? 'line-through text-slate-400' : 'text-slate-900'}">
                     ${escapeHtml(item.title)}
@@ -1600,9 +1610,9 @@
           </span>
         `).join('');
 
-        // 30-min slots from 08:00 (480) to 21:30 (1290)
+        // 30-min slots from 08:00 (480) to 22:00 (1320)
         const startGrid = 480;
-        const endGrid = 1290;
+        const endGrid = 1320;
         const step = 30;
         const slots = [];
         for (let t = startGrid; t < endGrid; t += step) {
@@ -1726,7 +1736,7 @@
         const segments = [
           { title: '취침 (수면)', start: '00:00', end: '08:00', category: 'routine', note: '밤새 푹 자는 시간', isSleep: true },
           ...items,
-          { title: '취침 (수면)', start: '21:30', end: '24:00', category: 'routine', note: '밤새 푹 자는 시간', isSleep: true }
+          { title: '취침 (수면)', start: '22:00', end: '24:00', category: 'routine', note: '밤새 푹 자는 시간', isSleep: true }
         ];
 
         const svg = document.getElementById('circleChartSvg');
